@@ -43,7 +43,7 @@ with page() as p:
     c.eq([n for n in GUIDES if n not in names], [], 'every guide is for an exact exercise name in the app')
 
     # ---- the sets map still works: 13 groups, colours from sets, taps name the muscle
-    p.evaluate('''() => { const t0 = Date.now(); for (let i = 1; i <= 3; i++) { const d = new Date(t0 - i * 86400000); app.sessions.push({ id: "m" + i, v: 1, date: PT.ds(d), ts: d.getTime(), pid: "x", ptitle: "P", day: 1, dtitle: "Day", dur: 3600, unit: "lb",
+    p.evaluate('''() => { const t0 = Date.now(); for (let i = 1; i <= 3; i++) { const d = new Date(t0 - i * 60000);   /* minutes ago: always this week (days ago failed on Sundays, 3.27.1) */ app.sessions.push({ id: "m" + i, v: 1, date: PT.ds(d), ts: d.getTime(), pid: "x", ptitle: "P", day: 1, dtitle: "Day", dur: 3600, unit: "lb",
         ex: [{ name: "Bench Press", sets: [{ w: 135, r: 8, t: "R" }, { w: 135, r: 8, t: "R" }, { w: 135, r: 8, t: "R" }] }, { name: "Lateral Raises", sets: [{ w: 20, r: 12, t: "R" }, { w: 20, r: 12, t: "R" }] }], vol: 3000, sets: 5, prs: [], upd: d.getTime() }); }
         app.sessions.sort((a, b) => a.ts - b.ts); app.saveSessions(); app.rebuildPRs(); }''')
     p.evaluate('() => { app._progTab = "muscles"; app.progressWeekMode = "this"; app.showView("progress"); }'); p.wait_for_timeout(400)
