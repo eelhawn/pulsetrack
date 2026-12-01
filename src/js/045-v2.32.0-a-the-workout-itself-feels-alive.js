@@ -175,13 +175,20 @@
   const blockNames = (list, b0, b1) => { const t = list.slice(b0, b1 + 1).map(e => e.name); return t.length > 3 ? t[0] + " + " + (t.length - 1) + " more" : t.join(" + "); };
   /** where each exercise of the group is: its next open set, and whether the weight and reps boxes exist for it (timed ones do not).
    *  The round is the lowest next set among those you can log here; parts are the exercises that take part in it. */
-  function roundInfo(a, list, b0, b1) {
+  // 3.29.0: tap a done set (or a done round of a superset) to change it (the owner: "in guided mode be able to click on the set and edit
+  // it"). G.edit = { id: the screen's first exercise, s: set/round }; the boxes show what you logged and the button saves it (the set
+  // stays done, like changing a ticked set on the workout card). Tap it again, Cancel, or move to another exercise to stop.
+  const exId = ex => (ex && (ex.id || ex.name)) || "";
+  const edSet = (a, ex) => (G.edit && G.edit.id === exId(ex) && G.edit.s >= 0 && doneSet(a, ex, G.edit.s) ? G.edit.s : -1);
+  const edRound = (a, list, b0, b1) => { if (!G.edit || G.edit.id !== exId(list[b0])) return -1; const j = G.edit.s; return list.slice(b0, b1 + 1).some(ex => doneSet(a, ex, j)) ? j : -1; };
+  const put = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); };
+  function roundInfo(a, list, b0, b1, ej) {
     const rows = [];
     for (let i = b0; i <= b1; i++) {
-      const ex = list[i], n = ex.sets || 0, s = firstOpen(a, ex), k = s >= 0 ? keyOf(a, ex, s) : "";
+      const ex = list[i], n = ex.sets || 0, s = ej >= 0 ? (doneSet(a, ex, ej) ? ej : -1) : firstOpen(a, ex), k = s >= 0 ? keyOf(a, ex, s) : "";
       rows.push({ i, ex, n, s, k, has: s >= 0 && !!qf(k, "weight") && !!qf(k, "reps") });
     }
-    const act = rows.filter(r => r.has), r0 = act.length ? Math.min.apply(null, act.map(r => r.s)) : -1;
+    const act = rows.filter(r => r.has), r0 = ej >= 0 ? ej : act.length ? Math.min.apply(null, act.map(r => r.s)) : -1;
     return { rows, r0, parts: act.filter(r => r.s === r0) };
   }
   function addSetG() {
@@ -224,7 +231,7 @@
   function openGuided() {
     const a = A(); if (!a || !a.activeDay || !exs(a).length) { a && a.toast("Open a workout first"); return; }
     if (a.dom.viewWorkout && a.dom.viewWorkout.classList.contains("hidden")) a.showView("workout");
-    G.open = true; G.vals = {};
+    G.open = true; G.vals = {}; G.edit = null;
     const list = exs(a); let i = list.findIndex(ex => (ex.sets || 0) > 0 && firstOpen(a, ex) >= 0); G.ei = i >= 0 ? i : 0;
     let o = $("pt-guided"); if (!o) { o = document.createElement("div"); o.id = "pt-guided"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Guided mode"); document.body.appendChild(o); }
     document.body.classList.add("pt-guided-on"); watchTimer(); renderG();
@@ -243,53 +250,55 @@
     const list = exs(a), ps = planned(a), done = ps.filter(p => doneSet(a, p.ex, p.s)).length, pct = ps.length ? Math.round(done / ps.length * 100) : 0;
     if (G.ei >= list.length) G.ei = list.length - 1; if (G.ei < 0) G.ei = 0;
     const bl = blockAt(list, G.ei); G.ei = bl[0];            // a superset or giant set is one screen, it starts at its first exercise
+    if (G.edit && G.edit.id !== exId(list[bl[0]])) G.edit = null;   // changing a set ends when you move to another exercise
     const ex = list[G.ei], allDone = ps.length > 0 && done === ps.length, isBlock = bl[1] > bl[0];
     if (allDone) { o.innerHTML = `<div class="pt-g-in"><div class="pt-g-top"><button type="button" class="pt-g-x" id="pt-g-close" aria-label="Close guided mode">✕</button><span class="pt-g-n">All sets done</span><span></span></div><div class="pt-g-body" style="text-align:center"><div style="font-size:4rem">🎉</div><h2 class="text-2xl font-black text-white">That is the workout</h2><p class="text-sm text-zinc-300">${done} set${done === 1 ? "" : "s"} logged. Nice work.</p><button type="button" class="pt-g-log" id="pt-g-finish">Finish workout</button><button type="button" class="pt-g-ghost" id="pt-g-addset">＋ One more ${isBlock ? "round" : "set"} of ${esc(isBlock ? blockNames(list, bl[0], bl[1]) : ex.name)}</button></div></div>`; return; }
     if (isBlock) { o.innerHTML = blockHtml(a, list, bl[0], bl[1], pct); try { liftLog(); } catch (e) { } return; }
-    const n = ex.sets || 0, cur = firstOpen(a, ex), s = cur >= 0 ? cur : n - 1, k = keyOf(a, ex, s);
+    const ed = edSet(a, ex), n = ex.sets || 0, cur = firstOpen(a, ex), s = ed >= 0 ? ed : cur >= 0 ? cur : n - 1, k = keyOf(a, ex, s);
     const hasW = !!document.querySelector(`input.input-set-field[data-key="${k}"][data-field="weight"]`) && !!document.querySelector(`input.input-set-field[data-key="${k}"][data-field="reps"]`);
     const vv = G.vals[k] || (G.vals[k] = startVals(a, ex, s)), last = (a.lastWorkingSets ? a.lastWorkingSets(ex.name) : []).slice(0, 4);
-    const xf = extraFrom(ex), isExtra = cur >= 0 && cur >= xf;
-    const chips = Array.from({ length: n }, (_, i) => { const e = a.logs[keyOf(a, ex, i)] || {}, d = doneSet(a, ex, i); return `<span class="pt-g-chip ${d ? "done" : i === s ? "cur" : ""}${i >= xf ? " extra" : ""}">${d ? "✓ " + (num(e.weight) ? esc(String(e.weight)) + "×" : "") + esc(String(e.reps || "")) : "S" + (i + 1) + (i >= xf ? "+" : "")}</span>`; }).join("");
+    const xf = extraFrom(ex), isExtra = ed < 0 && cur >= 0 && cur >= xf;
+    const chips = Array.from({ length: n }, (_, i) => { const e = a.logs[keyOf(a, ex, i)] || {}, d = doneSet(a, ex, i); return `<button type="button" data-gset="${i}" aria-label="${d ? "Change set " + (i + 1) : "Set " + (i + 1)}" class="pt-g-chip ${d ? "done" : i === s ? "cur" : ""}${i >= xf ? " extra" : ""}${i === ed ? " edit" : ""}">${d ? "✓ " + (num(e.weight) ? esc(String(e.weight)) + "×" : "") + esc(String(e.reps || "")) : "S" + (i + 1) + (i >= xf ? "+" : "")}</button>`; }).join("");
     const stepper = (id, label, val, step, ph) => `<div class="pt-g-fld"><span>${label}</span>${id === "w" ? stepChips() : ""}<div><button type="button" class="pt-g-st" data-gs="${id}" data-d="${-step}" aria-label="Less ${label}">−</button><input type="number" inputmode="decimal" id="pt-g-${id}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${label}"><button type="button" class="pt-g-st" data-gs="${id}" data-d="${step}" aria-label="More ${label}">+</button></div></div>`;
     o.innerHTML = `<div class="pt-g-in">
       <div class="pt-g-top"><button type="button" class="pt-g-x" id="pt-g-close" aria-label="Close guided mode">✕</button><span class="pt-g-n">Exercise ${G.ei + 1} of ${list.length}</span><span class="pt-g-n">${pct}%</span></div>
       <div class="pt-g-bar"><span style="width:${pct}%"></span></div>
       <div class="pt-g-body">
         <h2 class="pt-g-title">${esc(ex.name)}</h2>
-        <p class="pt-g-sub">${n} set${n === 1 ? "" : "s"}${ex.reps ? " · target " + esc(String(ex.reps)) : ""} · ${cur >= 0 ? "Set " + (s + 1) + " of " + n + (isExtra ? " · extra set" : "") : "all sets done"}</p>
+        <p class="pt-g-sub">${n} set${n === 1 ? "" : "s"}${ex.reps ? " · target " + esc(String(ex.reps)) : ""} · ${ed >= 0 ? "Changing set " + (s + 1) : cur >= 0 ? "Set " + (s + 1) + " of " + n + (isExtra ? " · extra set" : "") : "all sets done"}</p>
         ${(() => { const su = PT.setupNote ? PT.setupNote(a, ex.name) : ""; return su ? `<p class="pt-g-sub">⚙ ${esc(su)}</p>` : ""; })()}
         ${last.length ? `<p class="pt-g-last">Last time: ${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</p>` : ""}
         <div class="pt-g-chips">${chips}</div>
         <div class="pt-g-setctl"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged set">− Set</button><button type="button" id="pt-g-addset" aria-label="Add a set">＋ Set</button></div>
-        ${hasW ? `<div class="pt-g-flds">${stepper("w", "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), vv.w, stepW(), vv.wg)}${stepper("r", "Reps", vv.r, 1)}</div><button type="button" class="pt-g-log" id="pt-g-log" data-k="${k}">${cur >= 0 ? "✔ Log set " + (s + 1) : "Next exercise ▶"}</button>` : `<p class="text-sm text-zinc-300 text-center">This one is timed or tracked differently. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`}
+        ${hasW ? `<div class="pt-g-flds">${stepper("w", "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), vv.w, stepW(), vv.wg)}${stepper("r", "Reps", vv.r, 1)}</div><button type="button" class="pt-g-log" id="pt-g-log" data-k="${k}">${ed >= 0 ? "✔ Save set " + (s + 1) : cur >= 0 ? "✔ Log set " + (s + 1) : "Next exercise ▶"}</button>${ed >= 0 ? `<button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : ""}` : `<p class="text-sm text-zinc-300 text-center">This one is timed or tracked differently. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`}
       </div>
       <div class="pt-g-nav"><button type="button" id="pt-g-prev" ${G.ei === 0 ? "disabled" : ""}>◀ Prev</button><button type="button" id="pt-g-swap">🔄 Swap</button>${isExtra ? `<button type="button" id="pt-g-skipset" aria-label="Skip this extra set and remove it">✕ Skip set</button>` : `<button type="button" id="pt-g-next" ${G.ei >= list.length - 1 ? "disabled" : ""}>Skip ▶</button>`}</div></div>`;
   }
   /** the screen for a superset / tri-set / giant set / circuit: every exercise of the group with its own weight and reps, one button for the round */
   function blockHtml(a, list, b0, b1, pct) {
-    const info = roundInfo(a, list, b0, b1), rows = info.rows, parts = info.parts, r0 = info.r0, labs = a.supersetLabels ? a.supersetLabels(list) : [];
+    const ej = edRound(a, list, b0, b1), info = roundInfo(a, list, b0, b1, ej), rows = info.rows, parts = info.parts, r0 = info.r0, labs = a.supersetLabels ? a.supersetLabels(list) : [];
     const maxN = Math.max.apply(null, rows.map(r => r.n)), blkDone = rows.every(r => r.s < 0);
-    const isExtra = parts.length > 0 && parts.every(p => p.s >= extraFrom(p.ex));
+    const isExtra = ej < 0 && parts.length > 0 && parts.every(p => p.s >= extraFrom(p.ex));
     const chips = Array.from({ length: maxN }, (_, j) => {
       const have = rows.filter(r => j < r.n), d = have.length > 0 && have.every(r => doneSet(a, r.ex, j)), x = have.length > 0 && have.every(r => j >= extraFrom(r.ex));
-      return `<span class="pt-g-chip ${d ? "done" : j === r0 ? "cur" : ""}${x ? " extra" : ""}">${d ? "✓ " : ""}R${j + 1}${x ? "+" : ""}</span>`;
+      const dn = have.some(r => doneSet(a, r.ex, j));
+      return `<button type="button" data-gset="${j}" aria-label="${dn ? "Change round " + (j + 1) : "Round " + (j + 1)}" class="pt-g-chip ${d ? "done" : j === r0 ? "cur" : ""}${x ? " extra" : ""}${j === ej ? " edit" : ""}">${d ? "✓ " : ""}R${j + 1}${x ? "+" : ""}</button>`;
     }).join("");
     const fld = (id, i, label, plain, val, step, ph) => `<div class="pt-gb-fld"><span>${label}</span>${id === "w" ? stepChips() : ""}<div><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${-step}" aria-label="Less ${plain} for ${esc(list[i].name)}">−</button><input type="number" inputmode="decimal" id="pt-g-${id}-${i}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${plain} for ${esc(list[i].name)}"><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${step}" aria-label="More ${plain} for ${esc(list[i].name)}">+</button></div></div>`;
     const panels = rows.map(r => {
       const ex = r.ex, lb = labs[r.i] || "";
       if (parts.indexOf(r) < 0) {
-        const why = r.s < 0 ? "✓ all " + r.n + " set" + (r.n === 1 ? "" : "s") + " done" : !r.has ? "timed or tracked differently, log it in the normal view" : "set " + (r.s + 1) + " is next";
+        const why = ej >= 0 ? "round " + (ej + 1) + " not logged for this one" : r.s < 0 ? "✓ all " + r.n + " set" + (r.n === 1 ? "" : "s") + " done" : !r.has ? "timed or tracked differently, log it in the normal view" : "set " + (r.s + 1) + " is next";
         return `<div class="pt-gb-o"><b class="pt-gb-l">${esc(lb)}</b><span class="pt-gb-n">${esc(ex.name)}</span><i>${why}</i></div>`;
       }
       const vv = G.vals[r.k] || (G.vals[r.k] = startVals(a, ex, r.s)), last = (a.lastWorkingSets ? a.lastWorkingSets(ex.name) : []).slice(0, 4), su = PT.setupNote ? PT.setupNote(a, ex.name) : "";
       return `<section class="pt-gb-p" data-ex="${r.i}"><div class="pt-gb-h"><b class="pt-gb-l">${esc(lb)}</b><span class="pt-gb-n">${esc(ex.name)}</span><button type="button" class="pt-gb-sw" data-gx="swap" data-ex="${r.i}" aria-label="Swap ${esc(ex.name)}">🔄</button></div>
-        <p class="pt-gb-sub">Set ${r.s + 1} of ${r.n}${ex.reps ? " · target " + esc(String(ex.reps)) : ""}${r.s >= extraFrom(ex) ? " · extra" : ""}</p>
+        <p class="pt-gb-sub">${ej >= 0 ? "Changing set " + (r.s + 1) : "Set " + (r.s + 1) + " of " + r.n}${ex.reps ? " · target " + esc(String(ex.reps)) : ""}${ej < 0 && r.s >= extraFrom(ex) ? " · extra" : ""}</p>
         ${su ? `<p class="pt-gb-sub">⚙ ${esc(su)}</p>` : ""}${last.length ? `<p class="pt-gb-last">Last time: ${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</p>` : ""}
         <div class="pt-gb-f">${fld("w", r.i, "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), "weight", vv.w, stepW(), vv.wg)}${fld("r", r.i, "Reps", "reps", vv.r, 1)}</div></section>`;
     }).join("");
     const act = parts.length
-      ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">✔ Log round ${r0 + 1}</button>`
+      ? (ej >= 0 ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">✔ Save round ${r0 + 1}</button><button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">✔ Log round ${r0 + 1}</button>`)
       : blkDone ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">Next exercise ▶</button>`
       : `<p class="text-sm text-zinc-300 text-center">Nothing left here that can be logged on this screen. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`;
     return `<div class="pt-g-in pt-gb-in">
@@ -297,7 +306,7 @@
       <div class="pt-g-bar"><span style="width:${pct}%"></span></div>
       <div class="pt-g-body">
         <h2 class="pt-g-title">${blockName(list, b0, b1)}</h2>
-        <p class="pt-g-sub">${rows.map(r => esc(labs[r.i] || "")).join(" + ")} · ${parts.length ? "Round " + (r0 + 1) + " of " + maxN + (isExtra ? " · extra round" : "") : "all rounds done"}</p>
+        <p class="pt-g-sub">${rows.map(r => esc(labs[r.i] || "")).join(" + ")} · ${ej >= 0 ? "Changing round " + (r0 + 1) : parts.length ? "Round " + (r0 + 1) + " of " + maxN + (isExtra ? " · extra round" : "") : "all rounds done"}</p>
         <p class="pt-g-sub">Back to back, no rest between them. Rest after the last one.</p>
         <div class="pt-g-chips">${chips}</div>
         <div class="pt-g-setctl"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged round">− Round</button><button type="button" id="pt-g-addset" aria-label="Add a round">＋ Round</button></div>
@@ -310,6 +319,13 @@
   const wOf = inp => !inp ? "" : inp.value !== "" ? inp.value : (PT.opt && PT.opt("oneTap") !== false && isFinite(num(inp.placeholder)) ? inp.placeholder : "");
   /** logs the round: set N of every exercise in the group that is on that round, in order, through the same check buttons as the normal view (so the rest timer, PRs and history all work the same) */
   function logBlock(a, list, b0, b1) {
+    const ej = edRound(a, list, b0, b1);
+    if (ej >= 0) {                                // changing a done round: put the new numbers in, the sets stay done
+      const inf = roundInfo(a, list, b0, b1, ej); let n = 0;
+      inf.parts.forEach(p => { const iw = qf(p.k, "weight"), ir = qf(p.k, "reps"), w = $("pt-g-w-" + p.i), r = $("pt-g-r-" + p.i); if (!iw || !ir) return; put(iw, wOf(w)); put(ir, r ? r.value : ""); delete G.vals[p.k]; n++; });
+      G.edit = null; if (n) a.toast("Round " + (ej + 1) + " updated"); else a.toast("Use the normal view for this one");
+      setTimeout(renderG, 120); return;
+    }
     const info = roundInfo(a, list, b0, b1);
     if (!info.parts.length) {
       if (info.rows.every(r => r.s < 0)) { if (b1 < list.length - 1) { G.ei = b1 + 1; renderG(); } return; }
@@ -333,6 +349,13 @@
   function logG() {
     const a = A(), list = exs(a), ex = list[G.ei]; if (!ex) return;
     const bl = blockAt(list, G.ei); if (bl[1] > bl[0]) { logBlock(a, list, bl[0], bl[1]); return; }
+    const ed = edSet(a, ex);
+    if (ed >= 0) {                                // changing a done set: put the new numbers in, it stays done
+      const k = keyOf(a, ex, ed), iw = qf(k, "weight"), ir = qf(k, "reps"), w = $("pt-g-w"), r = $("pt-g-r");
+      if (!iw || !ir) { a.toast("Use the normal view for this one"); return; }
+      put(iw, wOf(w)); put(ir, r ? r.value : ""); delete G.vals[k]; G.edit = null;
+      a.toast("Set " + (ed + 1) + " updated"); setTimeout(renderG, 120); return;
+    }
     const s = firstOpen(a, ex); if (s < 0) { if (G.ei < list.length - 1) { G.ei++; renderG(); } return; }
     const k = keyOf(a, ex, s), w = $("pt-g-w"), r = $("pt-g-r"); const vw = wOf(w), vr = r ? r.value : "";
     const iw = document.querySelector(`input.input-set-field[data-key="${k}"][data-field="weight"]`), ir = document.querySelector(`input.input-set-field[data-key="${k}"][data-field="reps"]`), cb = document.querySelector(`.btn-check-set[data-key="${k}"]`);
@@ -355,6 +378,14 @@
       }
       return;
     }
+    const gset = e.target.closest("[data-gset]");
+    if (gset) {                                   // a set (round) chip: a done one opens it for changing, tapping it again or an open one goes back
+      const j = parseInt(gset.dataset.gset, 10), list = exs(a), bl = blockAt(list, G.ei), ex0 = list[bl[0]];
+      const isDone = ex0 && list.slice(bl[0], bl[1] + 1).some(x => doneSet(a, x, j));
+      G.edit = isDone && !(G.edit && G.edit.id === exId(ex0) && G.edit.s === j) ? { id: exId(ex0), s: j } : null;
+      renderG(); return;
+    }
+    if (t("pt-g-editx")) { G.edit = null; renderG(); return; }
     if (t("pt-g-close")) { closeGuided(); return; }
     if (t("pt-g-finish")) { closeGuided(); const f = $("btn-finish-workout"); if (f) f.click(); return; }
     if (t("pt-g-log")) { logG(); return; }
@@ -448,6 +479,9 @@
     .pt-g-chip.done { color: rgb(52 211 153); border-color: rgb(52 211 153 / .4); }
     .pt-g-chip.cur { color: rgb(var(--z50)); border-color: rgb(var(--a500)); }
     .pt-g-chip.extra { border-style: dashed; }
+    button.pt-g-chip { cursor: pointer; font-variant-numeric: tabular-nums; }
+    .pt-g-chip.edit { color: rgb(var(--z50)); border-color: rgb(var(--a500)); background: rgb(var(--a500) / .18); }
+    .pt-g-editx { display: block; margin: .55rem auto 0; padding: .45rem 1rem; font-size: .82rem; font-weight: 700; color: rgb(var(--z400)); border-radius: .7rem; }
     .pt-g-setctl { display: flex; gap: .5rem; }
     .pt-g-setctl button, .pt-g-ghost { padding: .4rem .85rem; border-radius: .7rem; font-size: .78rem; font-weight: 800; background: rgb(var(--z900)); color: rgb(var(--z300)); border: 1px solid rgb(var(--z800)); }
     .pt-g-ghost { margin-top: .75rem; }
