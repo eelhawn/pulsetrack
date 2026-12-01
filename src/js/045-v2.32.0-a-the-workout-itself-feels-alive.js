@@ -18,7 +18,13 @@
   const esc = s => PT.esc(s);
   const save = () => { try { WorkoutStorage.saveSettings(A().settings); } catch (e) { } };
   const unitTxt = () => (A().unit() === "kg" ? "kg" : "lb");
-  const stepW = () => (A().unit() === "kg" ? 2.5 : 5);
+  // 3.28.0: the weight − / + step is picked from a little row above them (the owner: "make a lil chart with 2.5 5 7.5 and 10 pounds and
+  // u click on it and when u click plus it adds that much and minus same thing"). lb: 2.5 5 7.5 10; kg: 1.25 2.5 5 10 (plate steps).
+  // Kept per unit in settings.gStep ({ lb: 5, kg: 2.5 } until you pick), the same on the superset screen.
+  const STEPS = { lb: [2.5, 5, 7.5, 10], kg: [1.25, 2.5, 5, 10] };
+  const stepW = () => { const u = unitTxt(), v = ((A().settings || {}).gStep || {})[u]; return STEPS[u].indexOf(v) >= 0 ? v : (u === "kg" ? 2.5 : 5); };
+  const stepChips = () => { const u = unitTxt(), cur = stepW();
+    return `<div class="pt-g-steps" role="group" aria-label="Weight step">${STEPS[u].map(v => `<button type="button" class="pt-g-step${v === cur ? " on" : ""}" data-gstep="${v}" aria-pressed="${v === cur}" aria-label="Step ${v} ${u}">${v}</button>`).join("")}</div>`; };
   const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
   const fx = a => a.settings.fx !== false;
   const pack = () => (A() && A().settings.pack) || "soft";
@@ -245,7 +251,7 @@
     const vv = G.vals[k] || (G.vals[k] = startVals(a, ex, s)), last = (a.lastWorkingSets ? a.lastWorkingSets(ex.name) : []).slice(0, 4);
     const xf = extraFrom(ex), isExtra = cur >= 0 && cur >= xf;
     const chips = Array.from({ length: n }, (_, i) => { const e = a.logs[keyOf(a, ex, i)] || {}, d = doneSet(a, ex, i); return `<span class="pt-g-chip ${d ? "done" : i === s ? "cur" : ""}${i >= xf ? " extra" : ""}">${d ? "✓ " + (num(e.weight) ? esc(String(e.weight)) + "×" : "") + esc(String(e.reps || "")) : "S" + (i + 1) + (i >= xf ? "+" : "")}</span>`; }).join("");
-    const stepper = (id, label, val, step, ph) => `<div class="pt-g-fld"><span>${label}</span><div><button type="button" class="pt-g-st" data-gs="${id}" data-d="${-step}" aria-label="Less ${label}">−</button><input type="number" inputmode="decimal" id="pt-g-${id}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${label}"><button type="button" class="pt-g-st" data-gs="${id}" data-d="${step}" aria-label="More ${label}">+</button></div></div>`;
+    const stepper = (id, label, val, step, ph) => `<div class="pt-g-fld"><span>${label}</span>${id === "w" ? stepChips() : ""}<div><button type="button" class="pt-g-st" data-gs="${id}" data-d="${-step}" aria-label="Less ${label}">−</button><input type="number" inputmode="decimal" id="pt-g-${id}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${label}"><button type="button" class="pt-g-st" data-gs="${id}" data-d="${step}" aria-label="More ${label}">+</button></div></div>`;
     o.innerHTML = `<div class="pt-g-in">
       <div class="pt-g-top"><button type="button" class="pt-g-x" id="pt-g-close" aria-label="Close guided mode">✕</button><span class="pt-g-n">Exercise ${G.ei + 1} of ${list.length}</span><span class="pt-g-n">${pct}%</span></div>
       <div class="pt-g-bar"><span style="width:${pct}%"></span></div>
@@ -269,7 +275,7 @@
       const have = rows.filter(r => j < r.n), d = have.length > 0 && have.every(r => doneSet(a, r.ex, j)), x = have.length > 0 && have.every(r => j >= extraFrom(r.ex));
       return `<span class="pt-g-chip ${d ? "done" : j === r0 ? "cur" : ""}${x ? " extra" : ""}">${d ? "✓ " : ""}R${j + 1}${x ? "+" : ""}</span>`;
     }).join("");
-    const fld = (id, i, label, plain, val, step, ph) => `<div class="pt-gb-fld"><span>${label}</span><div><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${-step}" aria-label="Less ${plain} for ${esc(list[i].name)}">−</button><input type="number" inputmode="decimal" id="pt-g-${id}-${i}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${plain} for ${esc(list[i].name)}"><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${step}" aria-label="More ${plain} for ${esc(list[i].name)}">+</button></div></div>`;
+    const fld = (id, i, label, plain, val, step, ph) => `<div class="pt-gb-fld"><span>${label}</span>${id === "w" ? stepChips() : ""}<div><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${-step}" aria-label="Less ${plain} for ${esc(list[i].name)}">−</button><input type="number" inputmode="decimal" id="pt-g-${id}-${i}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${plain} for ${esc(list[i].name)}"><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${step}" aria-label="More ${plain} for ${esc(list[i].name)}">+</button></div></div>`;
     const panels = rows.map(r => {
       const ex = r.ex, lb = labs[r.i] || "";
       if (parts.indexOf(r) < 0) {
@@ -339,6 +345,16 @@
     const a = A(); if (!a || !e.target.closest) return; const t = id => e.target.closest("#" + id);
     if (t("pt-guided-go") || t("pt-guided-open")) { openGuided(); return; }
     if (!G.open) return;
+    const pick = e.target.closest("[data-gstep]");
+    if (pick) {                                   // a weight step: − / + now go by that much (every weight box on the screen)
+      const v = parseFloat(pick.dataset.gstep), u = unitTxt();
+      if (STEPS[u].indexOf(v) >= 0) {
+        a.settings.gStep = Object.assign({}, a.settings.gStep, { [u]: v }); try { WorkoutStorage.saveSettings(a.settings); } catch (er) { }
+        document.querySelectorAll('#pt-guided [data-gs="w"]').forEach(b => { const up = parseFloat(b.dataset.d) > 0; b.dataset.d = String(up ? v : -v); });
+        document.querySelectorAll("#pt-guided [data-gstep]").forEach(b => { const on = parseFloat(b.dataset.gstep) === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+      }
+      return;
+    }
     if (t("pt-g-close")) { closeGuided(); return; }
     if (t("pt-g-finish")) { closeGuided(); const f = $("btn-finish-workout"); if (f) f.click(); return; }
     if (t("pt-g-log")) { logG(); return; }
@@ -423,6 +439,11 @@
     .pt-g-sub { font-size: .8rem; color: rgb(var(--z400)); font-weight: 600; }
     .pt-g-last { font-size: .8rem; color: rgb(var(--a400)); font-weight: 700; }
     .pt-g-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pt-g-fld > .pt-g-steps, .pt-gb-fld > .pt-g-steps { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .45rem; }
+    .pt-g-step { min-width: 2.6rem; padding: .3rem .55rem; border-radius: .6rem; font-size: .78rem; font-weight: 800; background: rgb(var(--z900)); color: rgb(var(--z400)); border: 1px solid rgb(var(--z800)); font-variant-numeric: tabular-nums; }
+    .pt-g-step.on { color: rgb(var(--z50)); border-color: rgb(var(--a500)); background: rgb(var(--a500) / .18); }
+    .pt-gb-fld .pt-g-step { min-width: 0; flex: 1 1 0; padding: .25rem .1rem; font-size: .7rem; }
+    .pt-gb-f:has(.pt-g-steps) { align-items: end; }   /* the weight's − / + stay level with the reps' (the step row sits above weight only) */
     .pt-g-chip { padding: .3rem .65rem; border-radius: .6rem; font-size: .72rem; font-weight: 800; background: rgb(var(--z900)); color: rgb(var(--z400)); border: 1px solid rgb(var(--z800)); }
     .pt-g-chip.done { color: rgb(52 211 153); border-color: rgb(52 211 153 / .4); }
     .pt-g-chip.cur { color: rgb(var(--z50)); border-color: rgb(var(--a500)); }

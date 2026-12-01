@@ -23,7 +23,7 @@ SEED = '''() => {
   app.settings.dbBase = Object.assign({}, app.settings.dbBase || {}, { t: m0.getTime() - 86400000 });
   try { PT.loot.reset(); PT.boss.reset(); } catch (e) { }
   window.M0 = m0; window.MONS = mons;
-  return { m0: m0.getTime(), weeks: mons.length };
+  return { m0: m0.getTime(), weeks: mons.length, ended: mons.filter(t => t < K.wkMon(0)).length };   // a week still going is not counted as missed (108 goalWeeks)
 }'''
 
 with page() as p:
@@ -33,7 +33,7 @@ with page() as p:
     days = [5, 5, 2][:weeks]
     c.eq([D['w'], D['days']], [sum(days), sum(days)], 'workouts and days for the month')
     c.eq(D['prs'], weeks, 'records counted')
-    c.eq([D['hit'], D['of']], [2, info['weeks']], 'weeks on the 5 day goal (every week that starts in the month counts)')
+    c.eq([D['hit'], D['of']], [2, info['ended']], 'weeks on the 5 day goal (every week that starts in the month counts, except one still going and not on goal yet)')
     c.eq([D['style'], D['at']], ['Evening lifter', '6:30 pm'], 'training style from when workouts started')
     c.eq(D['top'], 'Bench Press', 'go-to lift')
     c.eq([D['wins'], D['bdmg'], D['crits']], [['Iron Golem'], 120, 4], 'boss wins and battle damage in the month')
