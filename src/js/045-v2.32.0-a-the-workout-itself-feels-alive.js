@@ -267,7 +267,7 @@
         <h2 class="pt-g-title">${esc(ex.name)}</h2>
         <p class="pt-g-sub">${n} set${n === 1 ? "" : "s"}${ex.reps ? " · target " + esc(String(ex.reps)) : ""} · ${ed >= 0 ? "Changing set " + (s + 1) : cur >= 0 ? "Set " + (s + 1) + " of " + n + (isExtra ? " · extra set" : "") : "all sets done"}</p>
         ${(() => { const su = PT.setupNote ? PT.setupNote(a, ex.name) : ""; return su ? `<p class="pt-g-sub">⚙ ${esc(su)}</p>` : ""; })()}
-        ${last.length ? `<p class="pt-g-last">Last time: ${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</p>` : ""}
+        ${last.length ? `<p class="pt-g-last">Last time: ${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</p>` : ""}${PT.bestHtml ? PT.bestHtml(a, ex, "guided") : ""}
         <div class="pt-g-chips">${chips}</div>
         <div class="pt-g-setctl"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged set">− Set</button><button type="button" id="pt-g-addset" aria-label="Add a set">＋ Set</button></div>
         ${hasW ? `<div class="pt-g-flds">${stepper("w", "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), vv.w, stepW(), vv.wg)}${stepper("r", "Reps", vv.r, 1)}</div><button type="button" class="pt-g-log" id="pt-g-log" data-k="${k}">${ed >= 0 ? "✔ Save set " + (s + 1) : cur >= 0 ? "✔ Log set " + (s + 1) : "Next exercise ▶"}</button>${ed >= 0 ? `<button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : ""}` : `<p class="text-sm text-zinc-300 text-center">This one is timed or tracked differently. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`}
@@ -294,7 +294,7 @@
       const vv = G.vals[r.k] || (G.vals[r.k] = startVals(a, ex, r.s)), last = (a.lastWorkingSets ? a.lastWorkingSets(ex.name) : []).slice(0, 4), su = PT.setupNote ? PT.setupNote(a, ex.name) : "";
       return `<section class="pt-gb-p" data-ex="${r.i}"><div class="pt-gb-h"><b class="pt-gb-l">${esc(lb)}</b><span class="pt-gb-n">${esc(ex.name)}</span><button type="button" class="pt-gb-sw" data-gx="swap" data-ex="${r.i}" aria-label="Swap ${esc(ex.name)}">🔄</button></div>
         <p class="pt-gb-sub">${ej >= 0 ? "Changing set " + (r.s + 1) : "Set " + (r.s + 1) + " of " + r.n}${ex.reps ? " · target " + esc(String(ex.reps)) : ""}${ej < 0 && r.s >= extraFrom(ex) ? " · extra" : ""}</p>
-        ${su ? `<p class="pt-gb-sub">⚙ ${esc(su)}</p>` : ""}${last.length ? `<p class="pt-gb-last">Last time: ${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</p>` : ""}
+        ${su ? `<p class="pt-gb-sub">⚙ ${esc(su)}</p>` : ""}${last.length ? `<p class="pt-gb-last">Last time: ${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</p>` : ""}${PT.bestHtml ? PT.bestHtml(a, ex, "mini") : ""}
         <div class="pt-gb-f">${fld("w", r.i, "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), "weight", vv.w, stepW(), vv.wg)}${fld("r", r.i, "Reps", "reps", vv.r, 1)}</div></section>`;
     }).join("");
     const act = parts.length
