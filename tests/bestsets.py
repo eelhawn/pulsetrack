@@ -47,7 +47,7 @@ with page(w=360, h=800) as p:
     g = p.evaluate('() => { const b = document.querySelector("#pt-guided .pt-gbest"); return b ? { h: b.querySelector(".pt-gbest-h").textContent, cells: [...b.querySelectorAll(".pt-gbest-c")].map(x => [x.querySelector(".m").textContent, x.querySelector("b").textContent, x.querySelector("i").textContent, x.className]) } : null; }')
     d1 = p.evaluate(DATE, 1)
     c.ok(g is not None and g['h'] == '🎉 New best today', 'Guided mode: a "Best ever" box, "New best today" when today is first (%s)' % (g and g['h']))
-    c.eq([x[:3] for x in (g or {'cells': []})['cells']], [['🥇', '150 × 10', 'today'], ['🥈', '145 × 10', d1], ['🥉', '140 × 10', p.evaluate(DATE, 2)]], 'with medals, the sets and their dates')
+    c.eq([x[:3] for x in (g or {'cells': []})['cells']], [['🥇', '150×10', 'today'], ['🥈', '145×10', d1], ['🥉', '140×10', p.evaluate(DATE, 2)]], 'with medals, the sets and their dates')
     c.ok(g and 'today' in g['cells'][0][3] and 'g1' in g['cells'][0][3], 'the first is gold / today')
     c.ok(p.evaluate('() => { const b = document.querySelector("#pt-guided .pt-gbest"), l = document.querySelector("#pt-guided .pt-g-last"); return !!(b && l && (l.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); }'), 'it sits under "Last time"')
     c.ok(p.evaluate('() => [...document.querySelectorAll("#pt-guided .pt-gbest-c")].every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })'), 'the box fits a 360 px screen')

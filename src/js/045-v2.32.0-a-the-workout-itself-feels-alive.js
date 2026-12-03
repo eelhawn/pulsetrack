@@ -23,6 +23,13 @@
   // Kept per unit in settings.gStep ({ lb: 5, kg: 2.5 } until you pick), the same on the superset screen.
   const STEPS = { lb: [2.5, 5, 7.5, 10], kg: [1.25, 2.5, 5, 10] };
   const stepW = () => { const u = unitTxt(), v = ((A().settings || {}).gStep || {})[u]; return STEPS[u].indexOf(v) >= 0 ? v : (u === "kg" ? 2.5 : 5); };
+  // 3.32.0 (the owner: "make this look better", a screenshot of Guided mode): line icons instead of the − + ✕ ◀ ▶ 🔄 characters, which
+  // every font draws differently (the minus came out as a thick bar next to a thin plus)
+  const ico = d => `<svg class="pt-gi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+  const IC = { check: ico("M5 12.5l4.5 4.5L19 7.5"), minus: ico("M5 12h14"), plus: ico("M12 5v14M5 12h14"), x: ico("M6.5 6.5l11 11M17.5 6.5l-11 11"), prev: ico("M14.5 5.5L8 12l6.5 6.5"),
+    next: ico("M9.5 5.5L16 12l-6.5 6.5"), swap: ico("M7.5 4.5L4 8l3.5 3.5M4 8h12.5M16.5 12.5L20 16l-3.5 3.5M20 16H7.5") };
+  const topHtml = (label, pct) => `<div class="pt-g-head"><div class="pt-g-top"><button type="button" class="pt-g-x" id="pt-g-close" aria-label="Close guided mode">${IC.x}</button><span class="pt-g-n">${label}</span><span class="pt-g-n pt-g-pct">${pct}%</span></div>
+      <div class="pt-g-bar"><span style="width:${pct}%"></span></div></div>`;
   const stepChips = () => { const u = unitTxt(), cur = stepW();
     return `<div class="pt-g-steps" role="group" aria-label="Weight step">${STEPS[u].map(v => `<button type="button" class="pt-g-step${v === cur ? " on" : ""}" data-gstep="${v}" aria-pressed="${v === cur}" aria-label="Step ${v} ${u}">${v}</button>`).join("")}</div>`; };
   const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
@@ -252,27 +259,27 @@
     const bl = blockAt(list, G.ei); G.ei = bl[0];            // a superset or giant set is one screen, it starts at its first exercise
     if (G.edit && G.edit.id !== exId(list[bl[0]])) G.edit = null;   // changing a set ends when you move to another exercise
     const ex = list[G.ei], allDone = ps.length > 0 && done === ps.length, isBlock = bl[1] > bl[0];
-    if (allDone) { o.innerHTML = `<div class="pt-g-in"><div class="pt-g-top"><button type="button" class="pt-g-x" id="pt-g-close" aria-label="Close guided mode">✕</button><span class="pt-g-n">All sets done</span><span></span></div><div class="pt-g-body" style="text-align:center"><div style="font-size:4rem">🎉</div><h2 class="text-2xl font-black text-white">That is the workout</h2><p class="text-sm text-zinc-300">${done} set${done === 1 ? "" : "s"} logged. Nice work.</p><button type="button" class="pt-g-log" id="pt-g-finish">Finish workout</button><button type="button" class="pt-g-ghost" id="pt-g-addset">＋ One more ${isBlock ? "round" : "set"} of ${esc(isBlock ? blockNames(list, bl[0], bl[1]) : ex.name)}</button></div></div>`; return; }
+    if (allDone) { o.innerHTML = `<div class="pt-g-in"><div class="pt-g-head"><div class="pt-g-top"><button type="button" class="pt-g-x" id="pt-g-close" aria-label="Close guided mode">${IC.x}</button><span class="pt-g-n">All sets done</span><span class="pt-g-n pt-g-pct">100%</span></div></div><div class="pt-g-body" style="text-align:center"><div style="font-size:4rem">🎉</div><h2 class="text-2xl font-black text-white">That is the workout</h2><p class="text-sm text-zinc-300">${done} set${done === 1 ? "" : "s"} logged. Nice work.</p><button type="button" class="pt-g-log" id="pt-g-finish">Finish workout</button><button type="button" class="pt-g-ghost" id="pt-g-addset">＋ One more ${isBlock ? "round" : "set"} of ${esc(isBlock ? blockNames(list, bl[0], bl[1]) : ex.name)}</button></div></div>`; return; }
     if (isBlock) { o.innerHTML = blockHtml(a, list, bl[0], bl[1], pct); try { liftLog(); } catch (e) { } return; }
     const ed = edSet(a, ex), n = ex.sets || 0, cur = firstOpen(a, ex), s = ed >= 0 ? ed : cur >= 0 ? cur : n - 1, k = keyOf(a, ex, s);
     const hasW = !!document.querySelector(`input.input-set-field[data-key="${k}"][data-field="weight"]`) && !!document.querySelector(`input.input-set-field[data-key="${k}"][data-field="reps"]`);
     const vv = G.vals[k] || (G.vals[k] = startVals(a, ex, s)), last = (a.lastWorkingSets ? a.lastWorkingSets(ex.name) : []).slice(0, 4);
     const xf = extraFrom(ex), isExtra = ed < 0 && cur >= 0 && cur >= xf;
     const chips = Array.from({ length: n }, (_, i) => { const e = a.logs[keyOf(a, ex, i)] || {}, d = doneSet(a, ex, i); return `<button type="button" data-gset="${i}" aria-label="${d ? "Change set " + (i + 1) : "Set " + (i + 1)}" class="pt-g-chip ${d ? "done" : i === s ? "cur" : ""}${i >= xf ? " extra" : ""}${i === ed ? " edit" : ""}">${d ? "✓ " + (num(e.weight) ? esc(String(e.weight)) + "×" : "") + esc(String(e.reps || "")) : "S" + (i + 1) + (i >= xf ? "+" : "")}</button>`; }).join("");
-    const stepper = (id, label, val, step, ph) => `<div class="pt-g-fld"><span>${label}</span>${id === "w" ? stepChips() : ""}<div><button type="button" class="pt-g-st" data-gs="${id}" data-d="${-step}" aria-label="Less ${label}">−</button><input type="number" inputmode="decimal" id="pt-g-${id}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${label}"><button type="button" class="pt-g-st" data-gs="${id}" data-d="${step}" aria-label="More ${label}">+</button></div></div>`;
-    o.innerHTML = `<div class="pt-g-in">
-      <div class="pt-g-top"><button type="button" class="pt-g-x" id="pt-g-close" aria-label="Close guided mode">✕</button><span class="pt-g-n">Exercise ${G.ei + 1} of ${list.length}</span><span class="pt-g-n">${pct}%</span></div>
-      <div class="pt-g-bar"><span style="width:${pct}%"></span></div>
+    const stepper = (id, label, val, step, ph) => `<div class="pt-g-fld"><span>${label.replace(" · ", ' <span class="pt-g-side">· ') + (label.indexOf(" · ") >= 0 ? "</span>" : "")}</span>${id === "w" ? stepChips() : ""}<div><button type="button" class="pt-g-st" data-gs="${id}" data-d="${-step}" aria-label="Less ${label}">${IC.minus}</button><input type="number" inputmode="decimal" id="pt-g-${id}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${label}"><button type="button" class="pt-g-st" data-gs="${id}" data-d="${step}" aria-label="More ${label}">${IC.plus}</button></div></div>`;
+    const lastH = last.length ? `<p class="pt-g-last"><span>Last time</span><b>${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</b></p>` : "", bestH = PT.bestHtml ? PT.bestHtml(a, ex, "guided") : "";
+    o.innerHTML = `<div class="pt-g-in pt-g-one">
+      ${topHtml("Exercise " + (G.ei + 1) + " of " + list.length, pct)}
       <div class="pt-g-body">
         <h2 class="pt-g-title">${esc(ex.name)}</h2>
         <p class="pt-g-sub">${n} set${n === 1 ? "" : "s"}${ex.reps ? " · target " + esc(String(ex.reps)) : ""} · ${ed >= 0 ? "Changing set " + (s + 1) : cur >= 0 ? "Set " + (s + 1) + " of " + n + (isExtra ? " · extra set" : "") : "all sets done"}</p>
         ${(() => { const su = PT.setupNote ? PT.setupNote(a, ex.name) : ""; return su ? `<p class="pt-g-sub">⚙ ${esc(su)}</p>` : ""; })()}
-        ${last.length ? `<p class="pt-g-last">Last time: ${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</p>` : ""}${PT.bestHtml ? PT.bestHtml(a, ex, "guided") : ""}
-        <div class="pt-g-chips">${chips}</div>
-        <div class="pt-g-setctl"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged set">− Set</button><button type="button" id="pt-g-addset" aria-label="Add a set">＋ Set</button></div>
-        ${hasW ? `<div class="pt-g-flds">${stepper("w", "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), vv.w, stepW(), vv.wg)}${stepper("r", "Reps", vv.r, 1)}</div><button type="button" class="pt-g-log" id="pt-g-log" data-k="${k}">${ed >= 0 ? "✔ Save set " + (s + 1) : cur >= 0 ? "✔ Log set " + (s + 1) : "Next exercise ▶"}</button>${ed >= 0 ? `<button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : ""}` : `<p class="text-sm text-zinc-300 text-center">This one is timed or tracked differently. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`}
+        ${lastH || bestH ? `<div class="pt-g-info">${lastH}${bestH}</div>` : ""}
+        <div class="pt-g-setrow"><div class="pt-g-chips">${chips}</div><div class="pt-g-setctl" role="group" aria-label="Sets"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged set">${IC.minus}<span>Set</span></button><button type="button" id="pt-g-addset" aria-label="Add a set">${IC.plus}<span>Set</span></button></div></div>
+        ${hasW ? `<div class="pt-g-flds">${stepper("w", "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), vv.w, stepW(), vv.wg)}${stepper("r", "Reps", vv.r, 1)}</div><button type="button" class="pt-g-log pt-g-stick" id="pt-g-log" data-k="${k}">${ed >= 0 ? IC.check + "Save set " + (s + 1) : cur >= 0 ? IC.check + "Log set " + (s + 1) : "Next exercise" + IC.next}</button>${ed >= 0 ? `<button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : ""}` : `<p class="text-sm text-zinc-300 text-center">This one is timed or tracked differently. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`}
       </div>
-      <div class="pt-g-nav"><button type="button" id="pt-g-prev" ${G.ei === 0 ? "disabled" : ""}>◀ Prev</button><button type="button" id="pt-g-swap">🔄 Swap</button>${isExtra ? `<button type="button" id="pt-g-skipset" aria-label="Skip this extra set and remove it">✕ Skip set</button>` : `<button type="button" id="pt-g-next" ${G.ei >= list.length - 1 ? "disabled" : ""}>Skip ▶</button>`}</div></div>`;
+      <div class="pt-g-nav"><button type="button" id="pt-g-prev" ${G.ei === 0 ? "disabled" : ""}>${IC.prev}<span>Prev</span></button><button type="button" id="pt-g-swap">${IC.swap}<span>Swap</span></button>${isExtra ? `<button type="button" id="pt-g-skipset" aria-label="Skip this extra set and remove it">${IC.x}<span>Skip set</span></button>` : `<button type="button" id="pt-g-next" ${G.ei >= list.length - 1 ? "disabled" : ""}><span>Skip</span>${IC.next}</button>`}</div></div>`;
+    try { liftLog(); } catch (e) { }
   }
   /** the screen for a superset / tri-set / giant set / circuit: every exercise of the group with its own weight and reps, one button for the round */
   function blockHtml(a, list, b0, b1, pct) {
@@ -284,7 +291,7 @@
       const dn = have.some(r => doneSet(a, r.ex, j));
       return `<button type="button" data-gset="${j}" aria-label="${dn ? "Change round " + (j + 1) : "Round " + (j + 1)}" class="pt-g-chip ${d ? "done" : j === r0 ? "cur" : ""}${x ? " extra" : ""}${j === ej ? " edit" : ""}">${d ? "✓ " : ""}R${j + 1}${x ? "+" : ""}</button>`;
     }).join("");
-    const fld = (id, i, label, plain, val, step, ph) => `<div class="pt-gb-fld"><span>${label}</span>${id === "w" ? stepChips() : ""}<div><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${-step}" aria-label="Less ${plain} for ${esc(list[i].name)}">−</button><input type="number" inputmode="decimal" id="pt-g-${id}-${i}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${plain} for ${esc(list[i].name)}"><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${step}" aria-label="More ${plain} for ${esc(list[i].name)}">+</button></div></div>`;
+    const fld = (id, i, label, plain, val, step, ph) => `<div class="pt-gb-fld"><span>${label}</span>${id === "w" ? stepChips() : ""}<div><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${-step}" aria-label="Less ${plain} for ${esc(list[i].name)}">${IC.minus}</button><input type="number" inputmode="decimal" id="pt-g-${id}-${i}" value="${esc(val)}"${ph !== undefined && ph !== "" ? ` placeholder="${esc(ph)}"` : ""} aria-label="${plain} for ${esc(list[i].name)}"><button type="button" class="pt-gb-st" data-gs="${id}" data-ex="${i}" data-d="${step}" aria-label="More ${plain} for ${esc(list[i].name)}">${IC.plus}</button></div></div>`;
     const panels = rows.map(r => {
       const ex = r.ex, lb = labs[r.i] || "";
       if (parts.indexOf(r) < 0) {
@@ -292,28 +299,26 @@
         return `<div class="pt-gb-o"><b class="pt-gb-l">${esc(lb)}</b><span class="pt-gb-n">${esc(ex.name)}</span><i>${why}</i></div>`;
       }
       const vv = G.vals[r.k] || (G.vals[r.k] = startVals(a, ex, r.s)), last = (a.lastWorkingSets ? a.lastWorkingSets(ex.name) : []).slice(0, 4), su = PT.setupNote ? PT.setupNote(a, ex.name) : "";
-      return `<section class="pt-gb-p" data-ex="${r.i}"><div class="pt-gb-h"><b class="pt-gb-l">${esc(lb)}</b><span class="pt-gb-n">${esc(ex.name)}</span><button type="button" class="pt-gb-sw" data-gx="swap" data-ex="${r.i}" aria-label="Swap ${esc(ex.name)}">🔄</button></div>
+      return `<section class="pt-gb-p" data-ex="${r.i}"><div class="pt-gb-h"><b class="pt-gb-l">${esc(lb)}</b><span class="pt-gb-n">${esc(ex.name)}</span><button type="button" class="pt-gb-sw" data-gx="swap" data-ex="${r.i}" aria-label="Swap ${esc(ex.name)}">${IC.swap}</button></div>
         <p class="pt-gb-sub">${ej >= 0 ? "Changing set " + (r.s + 1) : "Set " + (r.s + 1) + " of " + r.n}${ex.reps ? " · target " + esc(String(ex.reps)) : ""}${ej < 0 && r.s >= extraFrom(ex) ? " · extra" : ""}</p>
         ${su ? `<p class="pt-gb-sub">⚙ ${esc(su)}</p>` : ""}${last.length ? `<p class="pt-gb-last">Last time: ${last.map(x => esc(String(x.weight)) + "×" + esc(String(x.reps))).join(", ")}</p>` : ""}${PT.bestHtml ? PT.bestHtml(a, ex, "mini") : ""}
         <div class="pt-gb-f">${fld("w", r.i, "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), "weight", vv.w, stepW(), vv.wg)}${fld("r", r.i, "Reps", "reps", vv.r, 1)}</div></section>`;
     }).join("");
     const act = parts.length
-      ? (ej >= 0 ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">✔ Save round ${r0 + 1}</button><button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">✔ Log round ${r0 + 1}</button>`)
-      : blkDone ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">Next exercise ▶</button>`
+      ? (ej >= 0 ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">${IC.check}Save round ${r0 + 1}</button><button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">${IC.check}Log round ${r0 + 1}</button>`)
+      : blkDone ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">Next exercise${IC.next}</button>`
       : `<p class="text-sm text-zinc-300 text-center">Nothing left here that can be logged on this screen. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`;
     return `<div class="pt-g-in pt-gb-in">
-      <div class="pt-g-top"><button type="button" class="pt-g-x" id="pt-g-close" aria-label="Close guided mode">✕</button><span class="pt-g-n">Exercises ${b0 + 1}–${b1 + 1} of ${list.length}</span><span class="pt-g-n">${pct}%</span></div>
-      <div class="pt-g-bar"><span style="width:${pct}%"></span></div>
+      ${topHtml("Exercises " + (b0 + 1) + "–" + (b1 + 1) + " of " + list.length, pct)}
       <div class="pt-g-body">
         <h2 class="pt-g-title">${blockName(list, b0, b1)}</h2>
         <p class="pt-g-sub">${rows.map(r => esc(labs[r.i] || "")).join(" + ")} · ${ej >= 0 ? "Changing round " + (r0 + 1) : parts.length ? "Round " + (r0 + 1) + " of " + maxN + (isExtra ? " · extra round" : "") : "all rounds done"}</p>
         <p class="pt-g-sub">Back to back, no rest between them. Rest after the last one.</p>
-        <div class="pt-g-chips">${chips}</div>
-        <div class="pt-g-setctl"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged round">− Round</button><button type="button" id="pt-g-addset" aria-label="Add a round">＋ Round</button></div>
+        <div class="pt-g-setrow"><div class="pt-g-chips">${chips}</div><div class="pt-g-setctl" role="group" aria-label="Rounds"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged round">${IC.minus}<span>Round</span></button><button type="button" id="pt-g-addset" aria-label="Add a round">${IC.plus}<span>Round</span></button></div></div>
         ${panels}
         ${act}
       </div>
-      <div class="pt-g-nav"><button type="button" id="pt-g-prev" ${b0 === 0 ? "disabled" : ""}>◀ Prev</button>${isExtra ? `<button type="button" id="pt-g-skipset" aria-label="Skip this extra round and remove it">✕ Skip round</button>` : `<button type="button" id="pt-g-next" ${b1 >= list.length - 1 ? "disabled" : ""}>Skip ▶</button>`}</div></div>`;
+      <div class="pt-g-nav"><button type="button" id="pt-g-prev" ${b0 === 0 ? "disabled" : ""}>${IC.prev}<span>Prev</span></button>${isExtra ? `<button type="button" id="pt-g-skipset" aria-label="Skip this extra round and remove it">${IC.x}<span>Skip round</span></button>` : `<button type="button" id="pt-g-next" ${b1 >= list.length - 1 ? "disabled" : ""}><span>Skip</span>${IC.next}</button>`}</div></div>`;
   }
   /** what a Guided weight box logs: what you typed, or the grey number while the box is empty (One-tap log on) */
   const wOf = inp => !inp ? "" : inp.value !== "" ? inp.value : (PT.opt && PT.opt("oneTap") !== false && isFinite(num(inp.placeholder)) ? inp.placeholder : "");
@@ -458,40 +463,60 @@
     .pt-prn { font-size: 1.05rem; font-weight: 900; color: #fff; max-width: 14rem; }
     .pt-prv { font-size: .85rem; font-weight: 700; color: #fde68a; }
     @keyframes pt-prb { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.7); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } 20% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -56%) scale(1); } }
-    #pt-guided { position: fixed; inset: 0; z-index: 35; background: rgb(var(--z950)); overflow-y: auto; }
-    .pt-g-in { max-width: 32rem; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + .75rem) 1rem 9.5rem; }
-    .pt-g-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-    .pt-g-x { width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: rgb(var(--z800)); color: rgb(var(--z50)); font-size: 1.1rem; }
-    .pt-g-n { font-size: .72rem; font-weight: 800; color: rgb(var(--z400)); letter-spacing: .06em; text-transform: uppercase; }
-    .pt-g-bar { height: .35rem; border-radius: 9999px; background: rgb(var(--z800)); overflow: hidden; margin: .6rem 0; }
+    /* 3.32.0 Guided mode tidied (the owner: "make this look better"): the top stays put, Last time and Best ever share one card, the
+       sets and Set − / + share one row, weight and reps sit in one card with the 2.5 / 5 / 7.5 / 10 steps on the Weight line, the − / +
+       buttons are as tall as the boxes, and every icon is a line icon. Sizes and colours, not bold, carry the order (looks with a thin
+       font have one weight). */
+    #pt-guided { position: fixed; inset: 0; z-index: 35; background: rgb(var(--z950)); overflow-y: auto; overscroll-behavior: contain; }
+    .pt-g-in { max-width: 32rem; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 0 1rem 8.5rem; }   /* room to scroll Log above the rest timer card (it sits 4.6rem up and is about 3.8rem tall) */
+    .pt-gi { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .pt-g-head { position: sticky; top: 0; z-index: 3; margin: 0 -1rem; padding: calc(env(safe-area-inset-top, 0px) + .55rem) 1rem .6rem; background: rgb(var(--z950)); }
+    .pt-g-top { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem; align-items: center; gap: .5rem; }
+    .pt-g-x { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 999px; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); color: rgb(var(--z200)); }
+    .pt-g-x .pt-gi { width: 1.1rem; height: 1.1rem; }
+    .pt-g-n { font-size: .8rem; font-weight: 700; color: rgb(var(--z300)); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pt-g-n.pt-g-pct { text-align: right; color: rgb(var(--z400)); font-variant-numeric: tabular-nums; }
+    .pt-g-bar { height: .3rem; border-radius: 9999px; background: rgb(var(--z800)); overflow: hidden; margin-top: .6rem; }
     .pt-g-bar span { display: block; height: 100%; background: rgb(var(--a500)); transition: width .3s; }
-    .pt-g-body { flex: 1; display: flex; flex-direction: column; gap: .8rem; padding-top: .6rem; }
-    .pt-g-title { font-size: 1.7rem; font-weight: 900; color: rgb(var(--z50)); line-height: 1.15; }
-    .pt-g-sub { font-size: .8rem; color: rgb(var(--z400)); font-weight: 600; }
-    .pt-g-last { font-size: .8rem; color: rgb(var(--a400)); font-weight: 700; }
-    .pt-g-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-    .pt-g-fld > .pt-g-steps, .pt-gb-fld > .pt-g-steps { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .45rem; }
-    .pt-g-step { min-width: 2.6rem; padding: .3rem .55rem; border-radius: .6rem; font-size: .78rem; font-weight: 800; background: rgb(var(--z900)); color: rgb(var(--z400)); border: 1px solid rgb(var(--z800)); font-variant-numeric: tabular-nums; }
-    .pt-g-step.on { color: rgb(var(--z50)); border-color: rgb(var(--a500)); background: rgb(var(--a500) / .18); }
-    .pt-gb-fld .pt-g-step { min-width: 0; flex: 1 1 0; padding: .25rem .1rem; font-size: .7rem; }
-    .pt-gb-f:has(.pt-g-steps) { align-items: end; }   /* the weight's − / + stay level with the reps' (the step row sits above weight only) */
-    .pt-g-chip { padding: .3rem .65rem; border-radius: .6rem; font-size: .72rem; font-weight: 800; background: rgb(var(--z900)); color: rgb(var(--z400)); border: 1px solid rgb(var(--z800)); }
-    .pt-g-chip.done { color: rgb(52 211 153); border-color: rgb(52 211 153 / .4); }
-    .pt-g-chip.cur { color: rgb(var(--z50)); border-color: rgb(var(--a500)); }
+    .pt-g-body { flex: 1; display: flex; flex-direction: column; gap: .75rem; padding-top: .4rem; }
+    .pt-g-title { font-size: 1.55rem; font-weight: 800; color: rgb(var(--z50)); line-height: 1.12; overflow-wrap: anywhere; }
+    .pt-g-title + .pt-g-sub { margin-top: -.4rem; }
+    .pt-g-sub { font-size: .82rem; color: rgb(var(--z400)); font-weight: 600; }
+    .pt-g-info { display: flex; flex-direction: column; gap: .6rem; padding: .7rem .8rem; border-radius: 1rem; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); }
+    .pt-g-last { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; font-size: .82rem; }
+    .pt-g-last span { flex: none; color: rgb(var(--z400)); font-weight: 600; }
+    .pt-g-last b { min-width: 0; text-align: right; color: rgb(var(--z100)); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pt-g-setrow { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    .pt-g-chips { display: flex; flex-wrap: wrap; gap: .4rem; flex: 1 1 auto; }
+    .pt-g-chip { height: 2.25rem; padding: 0 .75rem; border-radius: .7rem; font-size: .8rem; font-weight: 700; background: rgb(var(--z900)); color: rgb(var(--z400)); border: 1px solid rgb(var(--z800)); }
+    .pt-g-chip.done { color: rgb(52 211 153); border-color: rgb(52 211 153 / .35); background: rgb(52 211 153 / .08); }
+    .pt-g-chip.cur { color: rgb(var(--z50)); border-color: rgb(var(--a500)); background: rgb(var(--a500) / .12); }
     .pt-g-chip.extra { border-style: dashed; }
     button.pt-g-chip { cursor: pointer; font-variant-numeric: tabular-nums; }
     .pt-g-chip.edit { color: rgb(var(--z50)); border-color: rgb(var(--a500)); background: rgb(var(--a500) / .18); }
     .pt-g-editx { display: block; margin: .55rem auto 0; padding: .45rem 1rem; font-size: .82rem; font-weight: 700; color: rgb(var(--z400)); border-radius: .7rem; }
-    .pt-g-setctl { display: flex; gap: .5rem; }
-    .pt-g-setctl button, .pt-g-ghost { padding: .4rem .85rem; border-radius: .7rem; font-size: .78rem; font-weight: 800; background: rgb(var(--z900)); color: rgb(var(--z300)); border: 1px solid rgb(var(--z800)); }
     .pt-g-ghost { margin-top: .75rem; }
-    .pt-g-flds { display: grid; grid-template-columns: 1fr; gap: .7rem; }
-    .pt-g-fld > span { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--z500)); margin-bottom: .3rem; }
-    .pt-g-fld > div { display: flex; align-items: center; gap: .5rem; }
-    .pt-g-fld input { flex: 1 1 0; width: 0; min-width: 0; text-align: center; font-size: 2.2rem; font-weight: 900; color: rgb(var(--z50)); background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); border-radius: 1rem; padding: .5rem; font-variant-numeric: tabular-nums; }
-    .pt-g-st { width: 4rem; height: 4rem; border-radius: 1rem; background: rgb(var(--z800)); color: rgb(var(--z50)); font-size: 1.8rem; font-weight: 800; }
+    .pt-g-setctl { display: flex; margin-left: auto; border-radius: .7rem; border: 1px solid rgb(var(--z800)); background: rgb(var(--z900)); overflow: hidden; }
+    .pt-g-setctl button { display: inline-flex; align-items: center; gap: .3rem; height: 2.25rem; padding: 0 .7rem; font-size: .8rem; font-weight: 700; color: rgb(var(--z300)); }
+    .pt-g-setctl button + button { border-left: 1px solid rgb(var(--z800)); }
+    .pt-g-setctl .pt-gi { width: 1rem; height: 1rem; }
+    .pt-g-ghost { padding: .4rem .85rem; border-radius: .7rem; font-size: .78rem; font-weight: 800; background: rgb(var(--z900)); color: rgb(var(--z300)); border: 1px solid rgb(var(--z800)); margin-top: .75rem; }
+    .pt-g-flds { display: grid; grid-template-columns: 1fr; gap: .8rem; padding: .8rem; border-radius: 1.25rem; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); }
+    .pt-g-fld { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem; }
+    .pt-g-fld > span { min-width: 0; font-size: .8rem; font-weight: 600; color: rgb(var(--z400)); }
+    .pt-g-fld > div:last-child { grid-column: 1 / -1; display: flex; align-items: stretch; gap: .5rem; height: 3.75rem; }
+    .pt-g-fld > .pt-g-steps { display: flex; gap: 2px; padding: 2px; border-radius: .7rem; background: rgb(var(--z950)); border: 1px solid rgb(var(--z800)); }
+    .pt-g-fld .pt-g-step { min-width: 2.4rem; height: 1.85rem; padding: 0 .4rem; border-radius: .55rem; font-size: .78rem; font-weight: 700; background: transparent; color: rgb(var(--z400)); border: 0; font-variant-numeric: tabular-nums; }
+    .pt-g-fld .pt-g-step.on { color: rgb(var(--z50)); background: rgb(var(--a500) / .2); box-shadow: inset 0 0 0 1px rgb(var(--a500) / .75); }
+    .pt-gb-fld > .pt-g-steps { display: flex; gap: 2px; padding: 2px; margin-bottom: .45rem; border-radius: .6rem; background: rgb(var(--z950)); border: 1px solid rgb(var(--z800)); }
+    .pt-gb-fld .pt-g-step { min-width: 0; flex: 1 1 0; height: 1.6rem; padding: 0 .1rem; border-radius: .45rem; font-size: .7rem; font-weight: 700; background: transparent; color: rgb(var(--z400)); border: 0; font-variant-numeric: tabular-nums; }
+    .pt-gb-fld .pt-g-step.on { color: rgb(var(--z50)); background: rgb(var(--a500) / .2); box-shadow: inset 0 0 0 1px rgb(var(--a500) / .75); }
+    .pt-gb-f:has(.pt-g-steps) { align-items: end; }   /* the weight's − / + stay level with the reps' (the step row sits above weight only) */
+    .pt-g-fld input { flex: 1 1 0; width: 0; min-width: 0; height: 100%; text-align: center; font-size: 2.3rem; font-weight: 800; color: rgb(var(--z50)); background: rgb(var(--z950)); border: 1px solid rgb(var(--z800)); border-radius: .95rem; padding: 0 .5rem; font-variant-numeric: tabular-nums; }
+    .pt-g-st { flex: none; width: 4rem; height: 100%; display: grid; place-items: center; border-radius: .95rem; background: rgb(var(--z800)); color: rgb(var(--z50)); }
+    .pt-g-st .pt-gi { width: 1.45rem; height: 1.45rem; stroke-width: 2.4; }
     .pt-g-fld input::placeholder, .pt-gb-fld input::placeholder { color: rgb(var(--z500)); opacity: 1; }
-    .pt-g-log { width: 100%; padding: 1.1rem; border-radius: 1.1rem; background: rgb(var(--a600)); color: #fff; font-size: 1.1rem; font-weight: 900; margin-top: .4rem; }
+    .pt-g-log { width: 100%; min-height: 3.5rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; padding: .85rem; border-radius: 1.1rem; background: rgb(var(--a600)); color: #fff; font-size: 1.1rem; font-weight: 800; }
     .pt-gb-p { display: flex; flex-direction: column; gap: .3rem; padding: .7rem .75rem .8rem; border-radius: 1rem; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); border-left: 3px solid rgb(147 51 234); }
     .pt-gb-h, .pt-gb-o { display: flex; align-items: center; gap: .5rem; }
     .pt-gb-l { flex: none; font-size: .68rem; font-weight: 900; letter-spacing: .04em; padding: .18rem .45rem; border-radius: .45rem; background: rgb(147 51 234); color: #fff; }
@@ -507,10 +532,17 @@
     .pt-gb-o { padding: .45rem .7rem; border-radius: .8rem; background: rgb(var(--z900)); border: 1px dashed rgb(var(--z800)); opacity: .75; }
     .pt-gb-o .pt-gb-n { font-size: .85rem; font-weight: 800; }
     .pt-gb-o i { flex: none; font-style: normal; font-size: .68rem; font-weight: 700; color: rgb(var(--z400)); text-align: right; max-width: 9rem; }
-    .pt-gb-in { padding-bottom: calc(var(--gb-bottom, 4.9rem) + .75rem); }
-    .pt-gb-log { position: sticky; bottom: var(--gb-bottom, calc(4.9rem + env(safe-area-inset-bottom, 0px))); z-index: 2; box-shadow: 0 -10px 18px 4px rgb(var(--z950)); }
+    .pt-gb-in, .pt-g-in.pt-g-one { padding-bottom: calc(var(--gb-bottom, 4.9rem) + .75rem); }
+    .pt-g-side { white-space: nowrap; }
+    .pt-gb-log, .pt-g-stick { position: sticky; bottom: var(--gb-bottom, calc(4.9rem + env(safe-area-inset-bottom, 0px))); z-index: 2; box-shadow: 0 -10px 18px 4px rgb(var(--z950)); }
     .pt-g-nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: .5rem; max-width: 32rem; margin: 0 auto; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, rgb(var(--z950)) 70%, transparent); z-index: 1; }
-    .pt-g-nav button { flex: 1; padding: .8rem; border-radius: .9rem; background: rgb(var(--z800)); color: rgb(var(--z50)); font-size: .8rem; font-weight: 800; }
+    .pt-g-nav button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; height: 3rem; border-radius: .9rem; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); color: rgb(var(--z200)); font-size: .85rem; font-weight: 700; }
+    .pt-g-nav .pt-gi { width: 1.1rem; height: 1.1rem; }
+    .pt-g-log .pt-gi { width: 1.3rem; height: 1.3rem; stroke-width: 2.6; }
+    .pt-gb-sw { display: grid; place-items: center; color: rgb(var(--z200)); }
+    .pt-gb-sw .pt-gi { width: 1.05rem; height: 1.05rem; }
+    .pt-gb-st { display: grid; place-items: center; }
+    .pt-gb-st .pt-gi { width: 1.2rem; height: 1.2rem; stroke-width: 2.4; }
     .pt-g-nav button:disabled { opacity: .35; }
     body.pt-guided-on #floating-rest-timer { bottom: 4.6rem !important; }
     body.pt-guided-on #finish-bar { display: none !important; }

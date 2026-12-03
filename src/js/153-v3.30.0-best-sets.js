@@ -64,7 +64,7 @@
       }
       if (mode === "guided") {
         return `<div class="pt-gbest${nw ? " new" : ""}" aria-label="Your best sets ever"><p class="pt-gbest-h">${nw ? "🎉 New best today" : "Best ever"}</p><div class="pt-gbest-row">${list.map((b, i) =>
-          `<div class="pt-gbest-c g${i + 1}${b.today ? " today" : ""}"><span class="m" aria-hidden="true">${MEDAL[i]}</span><b>${esc(setTxt(a, name, b.st))}</b><i>${esc(dayTxt(b))}</i></div>`).join("")}</div></div>`;
+          `<div class="pt-gbest-c g${i + 1}${b.today ? " today" : ""}"><span class="m" aria-hidden="true">${MEDAL[i]}</span><b>${esc(setTxt(a, name, b.st).replace(/ × /g, "×"))}</b><i>${esc(dayTxt(b))}</i></div>`).join("")}</div></div>`;
       }
       return `<div class="pt-best" aria-label="Your best sets"><span class="pt-best-l${nw ? " new" : ""}">${nw ? "New best" : "Best"}</span>${list.map((b, i) =>
         `<span class="pt-best-s g${i + 1}${b.today ? " today" : ""}" title="${esc(dayTxt(b))}" aria-label="Number ${i + 1}: ${esc(setTxt(a, name, b.st))}, ${esc(dayTxt(b))}"><span class="m" aria-hidden="true">${MEDAL[i]}</span>${esc(setTxt(a, name, b.st).replace(/ × /g, "×"))}${b.today ? `<small>today</small>` : ""}</span>`).join("")}</div>`;
@@ -100,21 +100,25 @@
     .pt-best-l.new { color: rgb(52 211 153); }
     .pt-best-s { display: inline-flex; align-items: center; gap: .22rem; padding: .16rem .5rem .16rem .32rem; border-radius: 999px; font-size: .72rem; font-weight: 800;
       font-variant-numeric: tabular-nums; white-space: nowrap; color: rgb(var(--z300)); background: rgb(var(--z800) / .55); border: 1px solid rgb(var(--z700) / .55); }
-    .pt-best-s .m, .pt-gbest-c .m { font-size: .8rem; line-height: 1; }
+    .pt-best-s .m { font-size: .8rem; line-height: 1; }
+    .pt-gbest-c .m { line-height: 1; }
     .pt-best-s.g1 { color: rgb(251 191 36); background: rgb(251 191 36 / .1); border-color: rgb(251 191 36 / .35); }
     .pt-best-s.today { color: rgb(52 211 153); background: rgb(52 211 153 / .1); border-color: rgb(52 211 153 / .45); }
     .pt-best-s small { font-size: .6rem; font-weight: 700; opacity: .8; margin-left: .1rem; }
-    .pt-gbest { margin: .55rem 0 .2rem; }
-    .pt-gbest-h { font-size: .72rem; font-weight: 800; color: rgb(var(--z400)); margin-bottom: .35rem; }
+    /* 3.32.0: in Guided mode the box sits in one card with Last time (045 .pt-g-info): medal, set and date in a smaller cell */
+    .pt-gbest { margin: 0; }
+    .pt-g-info .pt-g-last + .pt-gbest { padding-top: .6rem; border-top: 1px solid rgb(var(--z800)); }
+    .pt-gbest-h { font-size: .82rem; font-weight: 600; color: rgb(var(--z400)); margin-bottom: .45rem; }
     .pt-gbest.new .pt-gbest-h { color: rgb(52 211 153); }
     .pt-gbest-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
-    .pt-gbest-c { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .45rem .3rem .4rem; border-radius: .85rem; text-align: center;
-      background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); min-width: 0; }
-    .pt-gbest-c b { font-size: .86rem; font-weight: 900; color: rgb(var(--z100)); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-    .pt-gbest-c i { font-style: normal; font-size: .64rem; font-weight: 700; color: rgb(var(--z500)); }
-    .pt-gbest-c.g1 { border-color: rgb(251 191 36 / .45); background: rgb(251 191 36 / .08); }
+    .pt-gbest-c { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .35rem; row-gap: .05rem; padding: .45rem .5rem; border-radius: .75rem; text-align: left;
+      background: rgb(var(--z950)); border: 1px solid rgb(var(--z800)); min-width: 0; }
+    .pt-gbest-c .m { grid-row: 1 / span 2; font-size: 1.05rem; }
+    .pt-gbest-c b { font-size: .88rem; font-weight: 800; line-height: 1.15; color: rgb(var(--z100)); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pt-gbest-c i { font-style: normal; font-size: .68rem; font-weight: 600; color: rgb(var(--z400)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pt-gbest-c.g1 { border-color: rgb(251 191 36 / .4); background: rgb(251 191 36 / .07); }
     .pt-gbest-c.g1 b { color: rgb(251 191 36); }
-    .pt-gbest-c.today { border-color: rgb(52 211 153 / .55); background: rgb(52 211 153 / .1); }
+    .pt-gbest-c.today { border-color: rgb(52 211 153 / .5); background: rgb(52 211 153 / .08); }
     .pt-gbest-c.today b, .pt-gbest-c.today i { color: rgb(52 211 153); }
     .pt-gb-best { font-size: .72rem; font-weight: 800; color: rgb(251 191 36); margin-top: .15rem; font-variant-numeric: tabular-nums; }
     .pt-gb-best.today { color: rgb(52 211 153); }
