@@ -24,7 +24,9 @@
   const BARS = "#finish-bar, #pt-tabbar, #floating-rest-timer, #pt-hype-chip";
   const css = document.createElement("style"); css.id = "pt-v3271-css";
   // the rest timer slides in and out (transition-all): keep that, but let it follow the shift at once like the bars
+  // 3.32.1: Guided mode (045) covers the whole screen; with a gap it is laid over the part you can see (top and height of the visible area)
   css.textContent = `html.pt-vv-drift :is(${BARS}) { translate: 0 var(--pt-vv-shift, 0px); }
+    html.pt-vv-drift #pt-guided { top: var(--pt-vv-top, 0px); bottom: auto; height: var(--pt-vv-h, 100%); }
     html.pt-ios #floating-rest-timer { transition-property: transform, opacity, bottom; }`;
   document.head.appendChild(css);
 
@@ -38,16 +40,20 @@
     return d;
   }
   let applied = 0, pend = 0, raf = 0;
+  function area() {     // where the visible area is, for Guided mode
+    const vv = window.visualViewport; if (!vv) return;
+    root.style.setProperty("--pt-vv-top", Math.round(vv.offsetTop || 0) + "px"); root.style.setProperty("--pt-vv-h", Math.round(vv.height || window.innerHeight) + "px");
+  }
   function set(d) {
     applied = d;
-    if (d) { root.style.setProperty("--pt-vv-shift", d + "px"); root.classList.add("pt-vv-drift"); }
-    else { root.classList.remove("pt-vv-drift"); root.style.removeProperty("--pt-vv-shift"); }
+    if (d) { root.style.setProperty("--pt-vv-shift", d + "px"); area(); root.classList.add("pt-vv-drift"); }
+    else { root.classList.remove("pt-vv-drift"); ["--pt-vv-shift", "--pt-vv-top", "--pt-vv-h"].forEach(k => root.style.removeProperty(k)); }
   }
   const now = () => (api.on() ? drift(window.visualViewport, window.innerHeight, typing()) : 0);
   function check() {
     raf = 0;
     const d = now();
-    if (d === applied) { clearTimeout(pend); pend = 0; return; }
+    if (d === applied) { clearTimeout(pend); pend = 0; if (d) area(); return; }
     if (!d || applied) { clearTimeout(pend); pend = 0; set(d); return; }   // the gap closed, or the bars already follow it: at once
     if (!pend) pend = setTimeout(() => { pend = 0; set(now()); }, 150);      // a new gap must last 150 ms
   }

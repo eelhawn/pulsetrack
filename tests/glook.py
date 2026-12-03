@@ -26,7 +26,7 @@ R = '(sel) => { const e = document.querySelector("#pt-guided " + sel); if (!e) r
 with page(w=390, h=790) as p:
     p.evaluate(SEED, 'gold'); p.wait_for_timeout(600)
     c.eq(p.evaluate('() => document.querySelector("#pt-guided .pt-g-title").textContent'), 'Hammer Strength Incline Press', 'set up: Guided mode on Hammer Strength Incline Press, set 2 of 3, his gold look')
-    c.ok(p.evaluate('() => { const o = document.getElementById("pt-guided"); return o.scrollHeight - o.clientHeight <= 1; }'), 'on his 390 x 790 screen everything fits, nothing to scroll')
+    c.ok(p.evaluate('() => { const o = document.querySelector("#pt-guided .pt-g-in"); return o.scrollHeight - o.clientHeight <= 1; }'), 'on his 390 x 790 screen everything fits, nothing to scroll')
     log, nav = p.evaluate(R, '#pt-g-log'), p.evaluate(R, '.pt-g-nav')
     c.ok(log['b'] <= nav['t'], 'Log set 2 sits above the bottom bar')
     # one card for Last time and Best ever
@@ -65,7 +65,7 @@ with page(w=360, h=740) as p:
     p.evaluate(SEED, 'default'); p.wait_for_timeout(600)
     log, nav = p.evaluate(R, '#pt-g-log'), p.evaluate(R, '.pt-g-nav')
     c.ok(log['b'] <= nav['t'] + 1 and log['t'] < 740, 'a small phone (360 x 740): Log is in sight above the bottom bar')
-    p.evaluate('() => document.getElementById("pt-guided").scrollTo(0, 400)'); p.wait_for_timeout(200)
+    p.evaluate('() => document.querySelector("#pt-guided .pt-g-in").scrollTo(0, 400)'); p.wait_for_timeout(200)
     c.ok(abs(p.evaluate(R, '.pt-g-head')['t']) <= 1, 'scrolled: the top (close, Exercise 3 of 8, the bar) stays put')
     c.ok(p.evaluate('() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll("#pt-guided .pt-g-in *")].every(e => e.getBoundingClientRect().right <= innerWidth + 1)'), 'nothing sticks out sideways')
     c.ok(p.evaluate('() => [...document.querySelectorAll("#pt-guided .pt-gbest-c b")].every(b => b.scrollWidth <= b.clientWidth + 1)'), 'the Best ever sets fit their cells')

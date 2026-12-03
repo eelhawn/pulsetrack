@@ -163,12 +163,18 @@
   function blockAt(list, i) { let x = i, y = i; while (x > 0 && list[x - 1] && list[x - 1].link) x--; while (y < list.length - 1 && list[y] && list[y].link) y++; return [x, y]; }
   /** the Log round button sticks above the bottom bar; while the rest timer card is up it sits above that too (the card pops up right after you log a round, and would cover the button) */
   let lobs = null, robs = null, lint = 0;
+  // 3.32.1 (the owner: "on iPhone it scrolls in the guided mode page for a while and the bottom bar that says log set moves up"): Log and
+  // Prev / Swap / Skip are the overlay's own bottom area (.pt-g-foot) and only the part above it scrolls, so Log never moves. The rest timer
+  // card sits right above that area (--pt-g-foot); while it is up the scrolling part gets as much room at its bottom as the card covers.
   function liftLog() {
     const o = $("pt-guided"); if (!o) return;
-    const nav = o.querySelector(".pt-g-nav"), t = $("floating-rest-timer"), H = window.innerHeight;
-    let up = nav ? H - nav.getBoundingClientRect().top : 80;
-    if (t && t.classList.contains("opacity-100") && getComputedStyle(t).display !== "none") up = Math.max(up, H - t.offsetTop);
-    const v = Math.round(up + 10) + "px"; if (o.style.getPropertyValue("--gb-bottom") !== v) o.style.setProperty("--gb-bottom", v);
+    const sc = o.querySelector(".pt-g-in"), ft = o.querySelector(".pt-g-foot"), t = $("floating-rest-timer"); if (!sc) return;
+    const f = ft ? Math.round(ft.getBoundingClientRect().height) + "px" : "";
+    if (f && document.body.style.getPropertyValue("--pt-g-foot") !== f) document.body.style.setProperty("--pt-g-foot", f);   // where the timer card sits
+    const bot = sc.getBoundingClientRect().bottom;
+    let up = 0;      // while the card is up, the page gets that much more room at the bottom so you can scroll everything above it
+    if (t && t.classList.contains("opacity-100") && getComputedStyle(t).display !== "none") { const tt = t.getBoundingClientRect().top; if (tt < bot) up = Math.round(bot - tt + 8); }
+    const v = up + "px"; if (o.style.getPropertyValue("--gb-bottom") !== v) o.style.setProperty("--gb-bottom", v);
   }
   function watchTimer() {
     const t = $("floating-rest-timer"); if (!t || lobs || typeof MutationObserver === "undefined") return;
@@ -243,7 +249,7 @@
     let o = $("pt-guided"); if (!o) { o = document.createElement("div"); o.id = "pt-guided"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Guided mode"); document.body.appendChild(o); }
     document.body.classList.add("pt-guided-on"); watchTimer(); renderG();
   }
-  function closeGuided() { G.open = false; if (lobs) { lobs.disconnect(); lobs = null; } if (robs) { robs.disconnect(); robs = null; } if (lint) { clearInterval(lint); lint = 0; } const o = $("pt-guided"); if (o) o.remove(); document.body.classList.remove("pt-guided-on"); }
+  function closeGuided() { G.open = false; document.body.style.removeProperty("--pt-g-foot"); if (lobs) { lobs.disconnect(); lobs = null; } if (robs) { robs.disconnect(); robs = null; } if (lint) { clearInterval(lint); lint = 0; } const o = $("pt-guided"); if (o) o.remove(); document.body.classList.remove("pt-guided-on"); }
   function startVals(a, ex, s) {
     const k = keyOf(a, ex, s), e = a.logs[k] || {}, prev = (a.lastPerf[ex.name] || [])[s], lastDone = (() => { for (let j = s - 1; j >= 0; j--) { const x = a.logs[keyOf(a, ex, j)]; if (x && x.completed && num(x.weight) > 0) return x; } return null; })();
     const rr = a.parseRepRange ? a.parseRepRange(ex.reps) : null;
@@ -276,8 +282,9 @@
         ${(() => { const su = PT.setupNote ? PT.setupNote(a, ex.name) : ""; return su ? `<p class="pt-g-sub">⚙ ${esc(su)}</p>` : ""; })()}
         ${lastH || bestH ? `<div class="pt-g-info">${lastH}${bestH}</div>` : ""}
         <div class="pt-g-setrow"><div class="pt-g-chips">${chips}</div><div class="pt-g-setctl" role="group" aria-label="Sets"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged set">${IC.minus}<span>Set</span></button><button type="button" id="pt-g-addset" aria-label="Add a set">${IC.plus}<span>Set</span></button></div></div>
-        ${hasW ? `<div class="pt-g-flds">${stepper("w", "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), vv.w, stepW(), vv.wg)}${stepper("r", "Reps", vv.r, 1)}</div><button type="button" class="pt-g-log pt-g-stick" id="pt-g-log" data-k="${k}">${ed >= 0 ? IC.check + "Save set " + (s + 1) : cur >= 0 ? IC.check + "Log set " + (s + 1) : "Next exercise" + IC.next}</button>${ed >= 0 ? `<button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : ""}` : `<p class="text-sm text-zinc-300 text-center">This one is timed or tracked differently. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`}
-      </div>
+        ${hasW ? `<div class="pt-g-flds">${stepper("w", "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), vv.w, stepW(), vv.wg)}${stepper("r", "Reps", vv.r, 1)}</div>` : `<p class="text-sm text-zinc-300 text-center">This one is timed or tracked differently. Log it in the normal view.</p>`}
+      </div></div>
+      <div class="pt-g-foot"><div class="pt-g-act">${hasW ? `${ed >= 0 ? `<button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : ""}<button type="button" class="pt-g-log" id="pt-g-log" data-k="${k}">${ed >= 0 ? IC.check + "Save set " + (s + 1) : cur >= 0 ? IC.check + "Log set " + (s + 1) : "Next exercise" + IC.next}</button>` : `<button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`}</div>
       <div class="pt-g-nav"><button type="button" id="pt-g-prev" ${G.ei === 0 ? "disabled" : ""}>${IC.prev}<span>Prev</span></button><button type="button" id="pt-g-swap">${IC.swap}<span>Swap</span></button>${isExtra ? `<button type="button" id="pt-g-skipset" aria-label="Skip this extra set and remove it">${IC.x}<span>Skip set</span></button>` : `<button type="button" id="pt-g-next" ${G.ei >= list.length - 1 ? "disabled" : ""}><span>Skip</span>${IC.next}</button>`}</div></div>`;
     try { liftLog(); } catch (e) { }
   }
@@ -305,9 +312,10 @@
         <div class="pt-gb-f">${fld("w", r.i, "Weight (" + unitTxt() + ")" + (PT.sideTag ? PT.sideTag(ex) : ""), "weight", vv.w, stepW(), vv.wg)}${fld("r", r.i, "Reps", "reps", vv.r, 1)}</div></section>`;
     }).join("");
     const act = parts.length
-      ? (ej >= 0 ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">${IC.check}Save round ${r0 + 1}</button><button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button>` : `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">${IC.check}Log round ${r0 + 1}</button>`)
+      ? (ej >= 0 ? `<button type="button" class="pt-g-editx" id="pt-g-editx">Cancel</button><button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">${IC.check}Save round ${r0 + 1}</button>` : `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">${IC.check}Log round ${r0 + 1}</button>`)
       : blkDone ? `<button type="button" class="pt-g-log pt-gb-log" id="pt-g-log">Next exercise${IC.next}</button>`
-      : `<p class="text-sm text-zinc-300 text-center">Nothing left here that can be logged on this screen. Log it in the normal view.</p><button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`;
+      : `<button type="button" class="pt-g-log" id="pt-g-normal">Open in normal view</button>`;
+    const note = !parts.length && !blkDone ? `<p class="text-sm text-zinc-300 text-center">Nothing left here that can be logged on this screen. Log it in the normal view.</p>` : "";
     return `<div class="pt-g-in pt-gb-in">
       ${topHtml("Exercises " + (b0 + 1) + "–" + (b1 + 1) + " of " + list.length, pct)}
       <div class="pt-g-body">
@@ -316,8 +324,9 @@
         <p class="pt-g-sub">Back to back, no rest between them. Rest after the last one.</p>
         <div class="pt-g-setrow"><div class="pt-g-chips">${chips}</div><div class="pt-g-setctl" role="group" aria-label="Rounds"><button type="button" id="pt-g-rmset" aria-label="Remove the last unlogged round">${IC.minus}<span>Round</span></button><button type="button" id="pt-g-addset" aria-label="Add a round">${IC.plus}<span>Round</span></button></div></div>
         ${panels}
-        ${act}
-      </div>
+        ${note}
+      </div></div>
+      <div class="pt-g-foot"><div class="pt-g-act">${act}</div>
       <div class="pt-g-nav"><button type="button" id="pt-g-prev" ${b0 === 0 ? "disabled" : ""}>${IC.prev}<span>Prev</span></button>${isExtra ? `<button type="button" id="pt-g-skipset" aria-label="Skip this extra round and remove it">${IC.x}<span>Skip round</span></button>` : `<button type="button" id="pt-g-next" ${b1 >= list.length - 1 ? "disabled" : ""}><span>Skip</span>${IC.next}</button>`}</div></div>`;
   }
   /** what a Guided weight box logs: what you typed, or the grey number while the box is empty (One-tap log on) */
@@ -467,8 +476,14 @@
        sets and Set − / + share one row, weight and reps sit in one card with the 2.5 / 5 / 7.5 / 10 steps on the Weight line, the − / +
        buttons are as tall as the boxes, and every icon is a line icon. Sizes and colours, not bold, carry the order (looks with a thin
        font have one weight). */
-    #pt-guided { position: fixed; inset: 0; z-index: 35; background: rgb(var(--z950)); overflow-y: auto; overscroll-behavior: contain; }
-    .pt-g-in { max-width: 32rem; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 0 1rem 8.5rem; }   /* room to scroll Log above the rest timer card (it sits 4.6rem up and is about 3.8rem tall) */
+    /* 3.32.1: the overlay is a column: the scrolling part (.pt-g-in, with the top stuck to it) and the bottom bar (.pt-g-nav) under
+       it. Nothing inside is position: fixed, so it cannot drift on its own (iOS 26), and module 152 places the whole overlay over the
+       part of the screen you can see when an iPhone gets that wrong. */
+    #pt-guided { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; overflow: hidden; background: rgb(var(--z950)); }
+    .pt-g-in { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 32rem; margin: 0 auto; display: flex; flex-direction: column; padding: 0 1rem .75rem;
+      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .pt-g-in > .pt-g-body { flex: 1 0 auto; }
+    body.pt-guided-on { overflow: hidden; }   /* the workout behind does not scroll with your finger */
     .pt-gi { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .pt-g-head { position: sticky; top: 0; z-index: 3; margin: 0 -1rem; padding: calc(env(safe-area-inset-top, 0px) + .55rem) 1rem .6rem; background: rgb(var(--z950)); }
     .pt-g-top { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem; align-items: center; gap: .5rem; }
@@ -532,10 +547,14 @@
     .pt-gb-o { padding: .45rem .7rem; border-radius: .8rem; background: rgb(var(--z900)); border: 1px dashed rgb(var(--z800)); opacity: .75; }
     .pt-gb-o .pt-gb-n { font-size: .85rem; font-weight: 800; }
     .pt-gb-o i { flex: none; font-style: normal; font-size: .68rem; font-weight: 700; color: rgb(var(--z400)); text-align: right; max-width: 9rem; }
-    .pt-gb-in, .pt-g-in.pt-g-one { padding-bottom: calc(var(--gb-bottom, 4.9rem) + .75rem); }
+    .pt-gb-in, .pt-g-in.pt-g-one { padding-bottom: calc(var(--gb-bottom, 0px) + .75rem); }   /* only grows while the rest timer card covers the bottom */
     .pt-g-side { white-space: nowrap; }
-    .pt-gb-log, .pt-g-stick { position: sticky; bottom: var(--gb-bottom, calc(4.9rem + env(safe-area-inset-bottom, 0px))); z-index: 2; box-shadow: 0 -10px 18px 4px rgb(var(--z950)); }
-    .pt-g-nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: .5rem; max-width: 32rem; margin: 0 auto; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, rgb(var(--z950)) 70%, transparent); z-index: 1; }
+    .pt-g-foot { flex: none; position: relative; z-index: 1; width: 100%; max-width: 32rem; margin: 0 auto; display: flex; flex-direction: column; gap: .5rem;
+      padding: .55rem 1rem calc(.6rem + env(safe-area-inset-bottom, 0px)); background: rgb(var(--z950)); border-top: 1px solid rgb(var(--z900)); }
+    .pt-g-act { display: flex; gap: .5rem; }
+    .pt-g-act .pt-g-log { flex: 1 1 auto; }
+    .pt-g-act .pt-g-editx { flex: none; margin: 0; padding: 0 1.1rem; border-radius: 1.1rem; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); color: rgb(var(--z200)); font-size: .9rem; font-weight: 700; }
+    .pt-g-nav { display: flex; gap: .5rem; }
     .pt-g-nav button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; height: 3rem; border-radius: .9rem; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); color: rgb(var(--z200)); font-size: .85rem; font-weight: 700; }
     .pt-g-nav .pt-gi { width: 1.1rem; height: 1.1rem; }
     .pt-g-log .pt-gi { width: 1.3rem; height: 1.3rem; stroke-width: 2.6; }
@@ -544,7 +563,18 @@
     .pt-gb-st { display: grid; place-items: center; }
     .pt-gb-st .pt-gi { width: 1.2rem; height: 1.2rem; stroke-width: 2.4; }
     .pt-g-nav button:disabled { opacity: .35; }
-    body.pt-guided-on #floating-rest-timer { bottom: 4.6rem !important; }
+    body.pt-guided-on #floating-rest-timer { bottom: calc(var(--pt-g-foot, 8rem) + .35rem) !important; }   /* right above Log and the bottom bar, the iPhone's home bar included */
+    /* a short screen (a small iPhone, or Safari with its bars): a little tighter so more fits without scrolling */
+    @media (max-height: 720px) {
+      .pt-g-title { font-size: 1.3rem; }
+      .pt-g-body { gap: .6rem; }
+      .pt-g-info { padding: .55rem .7rem; gap: .45rem; }
+      .pt-g-flds { padding: .65rem; gap: .6rem; }
+      .pt-g-fld > div:last-child { height: 3.3rem; }
+      .pt-g-fld input { font-size: 2rem; }
+      .pt-g-log { min-height: 3.1rem; padding: .6rem; }
+      .pt-g-nav button { height: 2.6rem; }
+    }
     body.pt-guided-on #finish-bar { display: none !important; }
     @media (prefers-reduced-motion: reduce) { .pt-pulse, .pt-flash, #pt-prbanner, .pt-prmedal { animation: none !important; } }
   `;
