@@ -291,6 +291,8 @@
     if (kit === "band" || has(/\bband(ed)?\b|resistance band|mini[- ]band/i)) return id === "pull_up" || id === "dead_hang" ? ["band", "pullup_bar"] : ["band"];
     if (kit === "ball" || eq === "medicine ball" || eq === "stability ball" || id === "slam") return [eq === "stability ball" || has(/stability|swiss|bosu/i) ? "stability_ball" : "medicine_ball"];
     if (kit === "kettlebell" || eq === "kettlebell" || id === "swing" && kit === "none") return ["kettlebell"];
+    // 3.31.0: a weighted decline sit-up is on the decline bench, holding the plate (it was drawn on the floor)
+    if ((kit === "plate" || eq === "weight plate") && /decline/i.test(n) && /^(sit_up|crunch|leg_raise)$/.test(id || "")) return ["ab_bench", "plate"];
     if (kit === "plate" || eq === "weight plate") return ["plate"];
     // a machine: by movement; a machine we can't place gets a general weight-stack or plate-loaded machine
     const named = /machine|\blever\b|leverage|selectorized|plate[- ]loaded|hammer strength|iso[- ]lateral/i.test(n), free = /barbell|dumbbell|kettlebell|\bband\b/i.test(n);

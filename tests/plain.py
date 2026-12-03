@@ -20,7 +20,8 @@ VIEWS = [('Home', 'app.showView("home"); app.renderHomeView()'), ('Workout', 'ap
          ('Progress', 'app._progTab = "overview"; app.showView("progress")'), ('Strength', 'app._progTab = "strength"; app.renderProgressView()'),
          ('Rewards', 'app._progTab = "rewards"; app.renderProgressView()'), ('Muscles', 'app._progTab = "muscles"; app.renderProgressView()'),
          ('Settings', 'app.openSettings()'), ('Picker', 'app.closeSettings && app.closeSettings(); app.activeDay = app.activeProgram.days[0]; app.showView("workout"); app.openExerciseSelector("add")'),
-         ('Programs', 'document.getElementById("modal-ex-selector").classList.add("hidden"); app.showView("programs")')]
+         ('Programs', 'document.getElementById("modal-ex-selector").classList.add("hidden"); app.showView("programs")'),
+         ('Library', 'app.showView("library")')]   # 3.31.0
 NAMES = {'contrast': 'text below 4.5:1 (3:1 large)', 'blur': 'frosted glass', 'leftBorder': 'coloured left stripe', 'emojiHead': 'emoji in a heading', 'emDash': 'em dash',
          'clipText': 'gradient text', 'purpleBlue': 'purple-to-blue gradient', 'eyebrow': 'small tracked capitals', 'hoverFade': 'button fading on hover'}
 

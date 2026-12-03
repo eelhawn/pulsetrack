@@ -347,11 +347,13 @@
     incline_press: { label: "incline press", kit: "barbell", go: "lower", back: "press up", joint: "grip", over: true,
       start: "Sit back on the incline bench with your arms straight over your upper chest.", end: "Lower the weight to your upper chest, then press it back up.",
       props: j => PROPS.angled(j, {}),
-      frames: [{ hip: [196, 150], t: 145, ankle: [238, 196], kb: 1, hand: [158, 62], eb: 1 }, { hip: [196, 150], t: 145, ankle: [238, 196], kb: 1, hand: [160, 108], eb: -1 }] },
+      // 3.31.0: the bottom a little lower, on the upper chest (it looked like the neck)
+      frames: [{ hip: [196, 150], t: 145, ankle: [238, 196], kb: 1, hand: [158, 62], eb: 1 }, { hip: [196, 150], t: 145, ankle: [238, 196], kb: 1, hand: [166, 113], eb: -1 }] },
     decline_press: { label: "decline press", kit: "barbell", go: "lower", back: "press up", joint: "grip", over: true,
       start: "Lie on the decline bench, legs hooked, arms straight over your chest.", end: "Lower the weight to your lower chest, then press it back up.",
       props: j => PROPS.angled(j, { flip: false, seat: false }).concat([O([j.ankle[0] + 6, j.ankle[1] + 10], 7, C.kitFill, C.kit, 2), L([j.ankle[0] + 6, j.ankle[1] + 16], [j.ankle[0] + 6, FLOOR], C.kit, 6)]),
-      frames: [{ hip: [184, 128], t: 200, ankle: [236, 168], kb: 1, hand: [134, 84], eb: 1 }, { hip: [184, 128], t: 200, ankle: [236, 168], kb: 1, hand: [146, 132], eb: -1 }] },
+      // 3.31.0: the bottom on the lower chest
+      frames: [{ hip: [184, 128], t: 200, ankle: [236, 168], kb: 1, hand: [134, 84], eb: 1 }, { hip: [184, 128], t: 200, ankle: [236, 168], kb: 1, hand: [152, 131], eb: -1 }] },
     machine_chest_press: { label: "seated chest press", kit: "machine", go: "push", back: "back", joint: "grip",
       start: "Sit tall with your back on the pad and the handles beside your chest.", end: "Press the handles straight out, then let them come back slowly.",
       props: j => PROPS.seat(j, { back: true, lean: 10 }), cable: null,
@@ -371,15 +373,18 @@
     dip: { label: "dip", kit: "none", go: "lower", back: "push up", joint: "shoulder", floor: false,
       start: "Hold yourself up on straight arms, chest a little forward.", end: "Bend your elbows to lower until your upper arms are about level, then push up.",
       props: () => PROPS.bars(null, { at: [170, 118] }),
-      frames: [{ hip: [158, 112], t: 82, th: -100, sh: -150, hand: [170, 118], eb: 1 }, { hip: [160, 140], t: 76, th: -100, sh: -150, hand: [170, 118], eb: -1 }] },
+      // 3.31.0: shins back more (-150 -> -168) so the feet stay off the floor at the bottom (they touched it on the dip station)
+      frames: [{ hip: [158, 112], t: 82, th: -106, sh: -168, hand: [170, 118], eb: 1 }, { hip: [160, 140], t: 76, th: -106, sh: -168, hand: [170, 118], eb: -1 }] },
     bench_dip: { label: "bench dip", kit: "none", go: "lower", back: "push up", joint: "hip",
       start: "Hands on the bench edge behind you, legs out in front, arms straight.", end: "Bend your elbows to lower your hips, then push back up.",
       props: () => PROPS.lowBench(null, { x1: 40, x2: 122, y: 140 }),
       frames: [S({ hip: [140, 134], t: 112, ankle: [252, 196], kb: 1, hand: [116, 140], eb: 1 }), S({ hip: [142, 166], t: 106, ankle: [252, 196], kb: 1, hand: [116, 140], eb: 1 })] },
-    overhead_press: { label: "standing overhead press", kit: "barbell", go: "press up", back: "lower", joint: "grip",
+    // 3.31.0 lin: the elbows go out to the sides, so seen side on the weight goes straight up over the shoulder; turning the arm from
+    // one pose to the other swung it back behind the head halfway (the owner: "u fked some of the drawings")
+    overhead_press: { label: "standing overhead press", kit: "barbell", go: "press up", back: "lower", joint: "grip", lin: true,
       start: "Stand tall with the weight at your shoulders, elbows a little in front.", end: "Press it straight up over your head, then lower it to your shoulders.",
       frames: [S({ hand: [172, 52], eb: 1 }), S({ hand: [164, -6], eb: 1 })] },
-    overhead_press_seated: { label: "seated overhead press", kit: "dumbbell", go: "press up", back: "lower", joint: "grip",
+    overhead_press_seated: { label: "seated overhead press", kit: "dumbbell", go: "press up", back: "lower", joint: "grip", lin: true,
       start: "Sit tall against the pad with the weights at your shoulders.", end: "Press them up over your head, then lower to your shoulders.",
       props: j => PROPS.seat(j, { back: true, lean: 4 }),
       frames: [S({ hip: [150, 150], t: 92, ankle: [198, 196], hand: [162, 96], eb: 1, floor: false }), S({ hip: [150, 150], t: 92, ankle: [198, 196], hand: [154, 38], eb: 1, floor: false })] },
@@ -436,6 +441,10 @@
       start: "Sit with your forearms on your thighs, wrists just past your knees.", end: "Curl the weight up with your wrists only, then lower it.",
       props: j => PROPS.seat(j, {}),
       frames: [S({ hip: [140, 150], t: 72, ankle: [188, 196], hand: [190, 136], eb: 1, wr: -60, floor: false }), S({ hip: [140, 150], t: 72, ankle: [188, 196], hand: [190, 136], eb: 1, wr: 40, floor: false })] },
+    // 3.31.0: standing, the bar behind your thighs (it was drawn as the seated wrist curl, bar in front)
+    wrist_curl_behind: { label: "behind-the-back wrist curl", kit: "barbell", go: "curl", back: "lower", joint: "grip",
+      start: "Stand tall holding the bar behind your thighs, palms facing back, arms straight.", end: "Curl the bar up with your wrists only, then lower it to your fingers.",
+      frames: [S({ hand: [148, 112], eb: 1, wr: -88 }), S({ hand: [148, 112], eb: 1, wr: -150 })] },
     bent_row: { label: "bent-over row", kit: "barbell", go: "pull", back: "lower", joint: "grip",
       start: "Hinge forward with a flat back, knees soft, arms hanging.", end: "Pull the weight to your lower ribs, then lower it.",
       frames: [S({ hip: [146, 114], t: 32, ankle: [166, 196], ua: -92, fa: -90 }), S({ hip: [146, 114], t: 32, ankle: [166, 196], ua: 168, fa: -72 })] },
@@ -476,7 +485,7 @@
       frames: [S({ hand: [170, 128], eb: 1 }), S({ hip: [126, 116], t: 22, ankle: [164, 196], hand: [180, 156], eb: 1 })] },
     good_morning: { label: "good morning", kit: "barbell", go: "hips back", back: "stand up", joint: "shoulder",
       start: "Stand tall with the bar on your upper back.", end: "Push your hips back and lean forward with a flat back, then stand up.",
-      frames: [S({ handOn: ['shoulder', -3, 13], eb: -1 }), S({ hip: [128, 118], t: 14, ankle: [164, 196], handOn: ['shoulder', -3, 13], eb: -1 })] },
+      frames: [S({ handOn: ['shoulder', -3, 13], eb: 1 }), S({ hip: [128, 118], t: 14, ankle: [164, 196], handOn: ['shoulder', -3, 13], eb: 1 })] },
     back_extension: { label: "back extension", kit: "none", go: "rise", back: "lower", joint: "shoulder", floor: true,
       start: "Hips on the pad, feet locked in, body bent forward.", end: "Lift your body until it is in a straight line, then lower.",
       props: j => [L([j.hip[0] - 6, j.hip[1] + 14], [j.hip[0] + 18, j.hip[1] - 10], C.kit, 12), L(j.ankle, [j.ankle[0] - 6, FLOOR], C.kit, 6), L([j.hip[0] + 4, j.hip[1] + 14], [j.hip[0] - 10, FLOOR], C.kit, 6)],
@@ -491,7 +500,7 @@
     squat: { label: "squat", kit: "barbell", go: "sit down", back: "stand up", joint: "hip",
       start: "Stand tall, feet about shoulder-width, the bar on your upper back.", end: "Sit your hips down and back until your thighs are about level, then stand up.",
       props: (j, kit) => kit === "barbell" ? PROPS.rack(j, {}) : [], behind: true,
-      frames: [S({ handOn: ['shoulder', -3, 13], eb: -1 }), S({ hip: [134, 156], t: 58, ankle: [166, 196], handOn: ['shoulder', -3, 13], eb: -1 })] },
+      frames: [S({ handOn: ['shoulder', -3, 13], eb: 1 }), S({ hip: [134, 156], t: 58, ankle: [166, 196], handOn: ['shoulder', -3, 13], eb: 1 })] },
     front_squat: { label: "front squat", kit: "barbell", go: "sit down", back: "stand up", joint: "hip",
       start: "Bar across the front of your shoulders, elbows high.", end: "Squat down with your chest up, then stand up.",
       frames: [S({ handOn: ['shoulder', 0, -15], eb: -1 }), S({ hip: [138, 158], t: 74, ankle: [166, 196], handOn: ['shoulder', 0, -15], eb: -1 })] },
@@ -658,7 +667,7 @@
   };
 
   /* ================================================================ 3.9.0: more movements, and better ones for PulseTrack's own exercises */
-  const BACKBAR = { handOn: ["shoulder", -3, 13], eb: -1 }, HANG = { handOn: null, hand: null, ua: -92, fa: -90 };
+  const BACKBAR = { handOn: ["shoulder", -3, 13], eb: 1 }, HANG = { handOn: null, hand: null, ua: -92, fa: -90 };
   const wall = x => [L([x, FLOOR], [x, 8], C.kit, 6)];
   const floorBench = (x1, x2, y) => PROPS.lowBench(null, { x1, x2, y });
   Object.assign(PATTERNS, {
@@ -800,7 +809,7 @@
     seated_good_morning: { label: "seated good morning", kit: "barbell", go: "lean forward", back: "sit up", joint: "shoulder",
       start: "Sit tall on the bench with the bar on your upper back.", end: "Hinge forward from your hips with a flat back, then sit up.",
       props: j => PROPS.seat(j, {}),
-      frames: [{ hip: [140, 150], t: 90, ankle: [196, 196], kb: 1, handOn: ["shoulder", -3, 13], eb: -1 }, { hip: [140, 150], t: 30, ankle: [196, 196], kb: 1, handOn: ["shoulder", -3, 13], eb: -1 }] },
+      frames: [{ hip: [140, 150], t: 90, ankle: [196, 196], kb: 1, handOn: ["shoulder", -3, 13], eb: 1 }, { hip: [140, 150], t: 30, ankle: [196, 196], kb: 1, handOn: ["shoulder", -3, 13], eb: 1 }] },
     arm_bike: { cyc: { crank: "hand", c: [176, 98], r: 11 }, cycMs: 95, label: "arm bike", kit: "none", kits: "none", hold: true, joint: "hand",
       start: "Sit tall with the handles at shoulder height.", end: "Turn the handles in steady circles, then switch direction.",
       props: () => [L([120, FLOOR], [120, 152], C.kit, 6), L([104, 150], [138, 150], C.kit, 8), L([196, FLOOR], [184, 98], C.kit, 7), O([176, 98], 14, "none", C.kit, 3)],   // 3.19.0: the wheel within reach, so the hands turn it
@@ -1056,6 +1065,7 @@
     ["grip", "gripper|grip squeeze|fingers? press|\\bhand grip", ""],
     ["carry", "plate pinch|\\bpinch(es)?\\b", ""],
     ["wrist_curl", "pronation|supination", ""],
+    ["wrist_curl_behind", "behind[- ]?the[- ]?back.*wrist|wrist curls?.*behind", ""],
     ["reverse_fly", "scapular (adduction|retraction)|behind back raise", ""],
     ["swim", "swimming|\\bswim\\b", ""],
     ["bag_work", "heavy bag|bag work|punching bag", ""],
@@ -1661,7 +1671,16 @@
     let out = null;
     const c = classify(key), id = c && (as && PATTERNS[as] ? as : (c.draw || c.id)), pat = id && PATTERNS[id];   // as: draw it with another movement
     if (pat) {
-      const ov = i => (Array.isArray(over) ? over[Math.min(i, over.length - 1)] : over) || {};
+      // 3.31.0 follow: when over turns the torso (a bench set steeper), the hands move with the shoulder, so a press still goes straight
+      // up over the chest (before, the hands stayed put and the incline presses came down behind the head)
+      const ov = i => {
+        const o = (Array.isArray(over) ? over[Math.min(i, over.length - 1)] : over) || {};
+        if (!o.follow || pat.view === "front") return o;
+        const base = pat.frames[Math.min(i, pat.frames.length - 1)], out = Object.assign({}, o); delete out.follow;
+        const sh = f => add(f.hip || [160, 106], f.t == null ? 90 : f.t, LEN.t), s0 = sh(base), s1 = sh(Object.assign({}, base, o));
+        ["hand", "hand2"].forEach(k => { if (Array.isArray(base[k]) && o[k] === undefined) out[k] = [base[k][0] + s1[0] - s0[0], base[k][1] + s1[1] - s0[1]]; });
+        return out;
+      };
       const kit = c.kit, hi = hiOf(key), url = render ? (j => render(j, id, kit, hi)) : (j => dataUrl(svg(id, 0, kit, { hi, j, label: false }))), cy = pat.cyc, fr0 = Object.assign({}, pat.frames[0], ov(0));
       if (cy === "swap" || (cy && cy.hop)) {
         const root = pat.view === "front" ? "pel" : "hip", a = poseOf(id, fr0, kit);

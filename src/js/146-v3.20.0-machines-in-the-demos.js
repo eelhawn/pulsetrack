@@ -52,10 +52,10 @@
     captains_chair: {"hanging_leg_raise": {"joint": "shoulder", "at": [129, 16], "k": 1.1, "over": {"hand": null, "ua": -90, "fa": 0, "eb": 1}}},
     dip_station: {"dip": {"joint": "hand", "at": [150, 117], "k": 1.0}},
     flat_bench: {"bench_press": {"at": [175, 120], "k": 1.05}, "skull_crusher": {"at": [175, 120], "k": 1.05}, "pullover": {"at": [175, 120], "k": 1.05}},
-    adjustable_bench: {"incline_press": {"at": [176, 128], "k": 1.1, "over": {"t": 131}}, "incline_curl": {"at": [176, 128], "k": 1.1, "over": {"t": 131}}},
+    adjustable_bench: {"incline_press": {"at": [176, 128], "k": 1.1, "over": {"t": 131, "follow": true}}, "incline_curl": {"at": [176, 128], "k": 1.1, "over": {"t": 131, "follow": true}}},
     bench_station: {"bench_press": {"at": [206, 126], "k": 1.1, "drop": [[60, 56, 128, 120, "c"]]}},
-    incline_station: {"incline_press": {"at": [200, 134], "k": 1.1, "over": {"t": 135}, "drop": [[74, 24, 136, 80, "c"]]}},
-    decline_station: {"decline_press": {"at": [175, 123], "k": 1.1, "over": {"t": 195, "ankle": [252, 121], "kb": 1}, "drop": [[44, 76, 96, 128, "c"]]}},
+    incline_station: {"incline_press": {"at": [200, 134], "k": 1.1, "over": {"t": 135, "follow": true}, "drop": [[74, 24, 136, 80, "c"]]}},
+    decline_station: {"decline_press": {"at": [175, 123], "k": 1.1, "over": {"t": 195, "ankle": [252, 121], "kb": 1, "follow": true}, "drop": [[44, 76, 96, 128, "c"]]}},
     plate_incline_press: {"incline_press": {"at": [116, 148], "k": 1.15, "over": [{"t": 123, "hand": [216, 72], "eb": 1}, {"t": 123, "hand": [178, 100], "eb": -1}], "drop": [[0, 0, 320, 205, "a"], [120, 40, 160, 75, "l"], [20, 110, 80, 165, "c"]], "lever": {"from": [40, 170], "ctrl": [60, 80], "to": "grip", "plates": 22, "at": 0.2, "w": 9, "grip": [9, -4]}}},
     plate_decline_press: {"decline_press": {"as": "machine_chest_press", "at": [114, 145], "k": 1.2, "over": [{"hand": [146, 118], "eb": -1}, {"hand": [184, 134], "eb": 1}], "drop": [[30, 20, 230, 200, "a"], [100, 80, 160, 130, "l"], [40, 90, 100, 160, "c"]], "lever": {"from": [64, 176], "ctrl": [70, 84], "to": "grip", "plates": 20, "at": 0.3, "w": 9, "grip": [9, 3]}}},
     cable_station: {"pushdown": {"station": {"x": 174, "y0": 123, "box": [166, 106, 200, 140]}, "flip": true, "k": 1.0, "drop": [[96, 118, 180, 166, "l"]], "at": [0, 0]}, "curl": {"station": {"x": 174, "y0": 123, "box": [166, 106, 200, 140]}, "flip": true, "k": 1.0, "drop": [[96, 118, 180, 166, "l"]], "at": [0, 0]}, "straight_arm_pulldown": {"station": {"x": 174, "y0": 123, "box": [166, 106, 200, 140]}, "flip": true, "k": 1.0, "drop": [[96, 118, 180, 166, "l"]], "at": [0, 0]}, "face_pull": {"station": {"x": 174, "y0": 123, "box": [166, 106, 200, 140]}, "flip": true, "k": 1.0, "drop": [[96, 118, 180, 166, "l"]], "at": [0, 0]}},
@@ -72,7 +72,7 @@
     leg_press_seated: {"leg_press": {"at": [110, 150], "k": 1.0, "noDyn": true, "over": [{"t": 110, "ankle": [182, 130], "kb": 1, "ft": 90, "hand": [146, 166], "eb": 1}, {"t": 110, "ankle": [208, 130], "kb": 1, "ft": 90, "hand": [146, 166], "eb": 1}], "carry": [{"box": [170, 90, 216, 194], "to": "ankle", "axis": [1, 0]}]}},
     standing_calf_machine: {"calf_raise": {"joint": "toe", "at": [176, 180], "k": 0.8, "over": [{}, {"hip": [158.8, 76.4], "ankle": [160.8, 166.4], "ft": -50}], "drop": [[92, 46, 172, 68]], "lever": {"from": [96, 50], "to": "shoulder", "dy": -8, "w": 6, "pad": 9}}},
     glute_machine: {"glute_machine": {"at": [140, 110], "k": 1.0, "drop": [[118, 108, 160, 196, "l"]]}},
-    decline_bench: {"decline_press": {"at": [158, 118], "k": 1.1, "over": {"t": 195, "ankle": [252, 121], "kb": 1}}},
+    decline_bench: {"decline_press": {"at": [158, 118], "k": 1.1, "over": {"t": 195, "ankle": [252, 121], "kb": 1, "follow": true}}},
   };
   PT.machineFit = FIT;
 

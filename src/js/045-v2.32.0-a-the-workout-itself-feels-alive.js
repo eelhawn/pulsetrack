@@ -120,8 +120,8 @@
     if (!ps.length) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement("div"); el.id = "pt-sbar"; list.parentElement.insertBefore(el, list); } else if (el.nextElementSibling !== list) list.parentElement.insertBefore(el, list);
     const pct = Math.round(done / ps.length * 100), xp = done ? 50 + 3 * done : 0;
-    el.innerHTML = `<div class="pt-sbar-in"><div class="pt-sbar-top"><span class="pt-sbar-t">${done} / ${ps.length} sets</span><span class="pt-sbar-x" id="pt-sbar-xp">+${shownXp} XP</span><button type="button" class="pt-gbtn tap-active" id="pt-guided-go">🎯 Guided</button></div><div class="pt-bar"><span style="width:${pct}%"></span></div></div>`;
-    const xe = $("pt-sbar-xp"); if (xe && xp !== shownXp) tweenTo(xe, xp);
+    el.innerHTML = `<div class="pt-sbar-in"><div class="pt-sbar-top"><span class="pt-sbar-t">${done} / ${ps.length} sets</span>${PT.rewardsOff ? "" : `<span class="pt-sbar-x" id="pt-sbar-xp">+${shownXp} XP</span>`}<button type="button" class="pt-gbtn tap-active" id="pt-guided-go">🎯 Guided</button></div><div class="pt-bar"><span style="width:${pct}%"></span></div></div>`;
+    const xe = $("pt-sbar-xp"); if (xe && xp !== shownXp) tweenTo(xe, xp);   // 3.30.1: no XP with rewards off (131); the owner: "in the workout set total remove the xp thing"
   }
   const oRW = proto.renderWorkoutView;
   proto.renderWorkoutView = function () {

@@ -54,6 +54,7 @@
     spider_curl: "biceps:100 | brachialis:60 forearm_flexors:30",
     high_cable_curl: "biceps:100 | brachialis:50 front_delts:25",
     wrist_curl: "forearm_flexors:100 | forearm_extensors:20",
+    wrist_curl_behind: "forearm_flexors:100 | forearm_extensors:20",
     pushdown: "triceps:100 | forearm_extensors:20 abs:15",
     overhead_triceps: "triceps:100 | front_delts:20 abs:20",
     overhead_triceps_seated: "triceps:100 | front_delts:20",
