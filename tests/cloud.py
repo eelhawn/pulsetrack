@@ -17,7 +17,7 @@ HOSTS = ('api.anthropic.com', 'api.openai.com', 'generativelanguage.googleapis.c
 
 # the approved section, as it is in PRIVACY.md
 pv = open(os.path.join(ROOT, 'PRIVACY.md'), encoding='utf-8').read()
-sec_md = pv[pv.index('- **Guide answers from a cloud AI service'):pv.index('- **Sharing, exporting and backups.**')]
+sec_md = pv[pv.index('- **Guide answers from a cloud AI service'):pv.index('- **AI coach, with your own key')]   # 3.34.0: the coach's section follows it
 plain = lambda t: re.sub(r'\s+', ' ', re.sub(r'\*\*|^\s*- ', '', t, flags=re.M)).strip()
 
 with page() as p:

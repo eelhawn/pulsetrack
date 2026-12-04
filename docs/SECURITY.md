@@ -36,6 +36,10 @@ answers from an AI, and your own Mods (CSS). This page lists what protects each 
   scrambled text; anyone with the code can read and post, so it stays in the family (module 105).
 - **Guide answers from an AI**: shown as text, never as markup; buttons only move inside the app (modules 132, 135, 136). Your own AI key
   stays in this browser (`pt-cloud-keys`), is not part of backups and is only sent to the provider you picked.
+- **AI coach answers** (module 155, 3.34.0): escaped first, then a little Markdown (bold, code, lists) is added, so an answer can't
+  become markup. Suggested changes are JSON that only runs on Apply, after checks: known exercise names only, sets 1 to 10, reps and
+  titles stripped of anything but plain characters. Same key storage as the guide (`pt-cloud-keys`); the chat is `pt-coach-chat`, out of
+  backups. `tests/coach.py` sends markup in an answer and checks nothing becomes an element.
 - **Mods**: CSS only, never scripts. `#nomods` in the address starts the app without them if a Mod breaks the screen (module 066).
 
 ## Escaping

@@ -122,6 +122,8 @@
         try { localStorage.setItem(KEY, JSON.stringify({ v: TERMS_V, at: new Date().toISOString() })); } catch (e) { /* blocked storage: let them in this visit */ }
       }
       close();
+      // 3.34.0: the app tour (module 156) starts right after someone agrees for the first time
+      if (!readOnly) { try { document.dispatchEvent(new CustomEvent("pt-terms-accepted")); } catch (e) { } }
     });
 
     setTimeout(() => box.focus({ preventScroll: true }), 0);

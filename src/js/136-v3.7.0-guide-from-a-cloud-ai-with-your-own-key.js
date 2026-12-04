@@ -241,5 +241,5 @@
     #pt-legal .lg-box ul ul { list-style: circle; margin: .25rem 0; }
   `;
   document.head.appendChild(css);
-  PT.guideCloud = { PROV, cfg, agreed, askConsent, fingerprint, sectionEl, keys, explain };
+  PT.guideCloud = { PROV, cfg, agreed, askConsent, fingerprint, sectionEl, keys, explain, req, setKey, KEYS };   // 3.34.0: req, setKey and KEYS for the AI coach (155)
 })();

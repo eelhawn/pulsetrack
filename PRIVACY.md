@@ -1,6 +1,6 @@
 # PulseTrack Privacy Policy
 
-**Effective date: November 16, 2026. Updated November 17, 2026** (added "Guide answers from your own computer" and "Guide answers from a cloud AI service").
+**Effective date: November 16, 2026. Updated December 3, 2026** (added "AI coach, with your own key").
 
 This policy explains how the PulseTrack web application published at https://eelhawn.github.io/pulsetrack (the "App") handles your information. "Developer", "we" and "us" mean the developer of PulseTrack.
 
@@ -44,13 +44,44 @@ The App works offline. A few things can involve a network connection, and you sh
   **Age.** Do not turn this on if you are younger than the minimum age in the service's terms.
 
   If this section changes, the App turns the cloud option off until you read and agree to the new version.
+- **AI coach, with your own key (optional, off unless you turn it on).** The AI coach is a chat inside the App. It sends your messages to a cloud AI service you choose (Anthropic, OpenAI or Google), using an API key from your own account with that service. It is off by default. Before it can be turned on, the App shows you this section and you must tick "I have read this and agree".
+
+  **What is sent.** Only when you tap Send or a suggested message, never while you type, the App sends one request, straight from your device to the service you chose. The request holds:
+  - your message, and the earlier messages of the same chat (up to the last 20), so the service can follow the conversation;
+  - instructions telling the service what PulseTrack is, how to answer and how to suggest changes (the same for everyone; they contain nothing about you);
+  - your training:
+    - whether you use kg or lb, today's date and your weekly goal;
+    - your current program (its days, exercises, sets and target reps) and the workout in progress, with the weights and reps of the sets you have done;
+    - your last 15 workouts: date, name, how long it took, and each exercise with the weight and reps of every set;
+    - your best estimated one-rep max and best set for up to 25 exercises, and how many days you trained in each of the last 8 weeks;
+  - your body:
+    - your body weight and body fat entries from the last 90 days;
+    - your latest waist, chest, arm and thigh measurements, and your daily calories and protein if you log them;
+    - the age, height, sex and goal you entered in Goal physique, if you did;
+  - your API key, which the service needs to accept the request and charge your account.
+
+  **What is never sent.** Messages about pain, injuries, medicine or doses: the App answers those itself and suggests a professional. Your notes, photos, form clips, backups, and your group board name or code. Nothing goes to the Developer: the request does not pass through any server of ours.
+
+  **Changes it suggests.** The coach can suggest a change to your workout or program, such as adding, swapping or removing an exercise, changing sets or reps, or setting up a new workout. A suggestion shows as a card with Apply. Nothing changes until you tap Apply, and the change is made on your device.
+
+  **Your chats.** Chats are stored only on this device, not in backup files. New chat deletes the current one.
+
+  **What the service does with it.** The service receives the request the way any website receives a visit, including your IP address and browser type. What it then does with your messages and data is decided by the service's own terms and privacy policy and by the settings of your account with it, not by PulseTrack. That includes how long it keeps them, whether its staff can read them, and whether they are used to train or improve its models. Read those terms before you turn this on. The Developer has no agreement with these services, never sees what you send, and cannot delete it for you.
+
+  **Your API key.** The coach uses the same key as guide answers from a cloud AI service. The key is stored only on this device, in the App's storage in your browser. It is not included in backup files or shares, and it is sent only to the service it belongs to. Anyone who can open the App on this device, or read this browser's storage, could find it, so use a key you can revoke and set a spending limit with the service. The service charges the cost of each request to your account.
+
+  **Turning it off.** Tap "Turn off" in the coach's settings, or "Forget key". Nothing more is sent from that moment, and Forget key deletes the key from this device. Anything already sent stays with the service under its terms; to have it deleted, ask the service.
+
+  **Age.** Do not turn this on if you are younger than the minimum age in the service's terms.
+
+  If this section changes, the App turns the coach off until you read and agree to the new version.
 - **Sharing, exporting and backups.** When you tap share, export or back up, the App gives the text or file to your device's share sheet or downloads it. Where it goes from there is your choice.
 - **Links to other sites.** Buttons such as the form-video search open YouTube or other sites in your browser. Those sites have their own privacy policies.
 - **Your own add-ons.** If you write custom styles (Mods) that load files from the internet, such as web fonts, your browser fetches them from the address you entered.
 
 ## Health information
 
-Workout and body data can count as health information under laws such as Washington's My Health My Data Act. The Developer does not collect, receive, share or sell any of it. It stays on your device unless you choose to share it as described above. If you turn on guide answers from a cloud AI service, the facts described above go to that service each time you ask a question.
+Workout and body data can count as health information under laws such as Washington's My Health My Data Act. The Developer does not collect, receive, share or sell any of it. It stays on your device unless you choose to share it as described above. If you turn on guide answers from a cloud AI service or the AI coach, the data described above goes to that service each time you ask a question or send a message.
 
 ## Children
 

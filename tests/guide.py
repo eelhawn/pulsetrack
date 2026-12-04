@@ -81,8 +81,9 @@ with page() as p:
     bad = []
     for h in helps:
         if not h['nav']: continue
-        p.evaluate('() => { document.querySelectorAll("#modal-settings").forEach(m => m.classList.add("hidden")); document.querySelectorAll("[id^=pt-]").forEach(e => { if (e.classList && e.classList.contains("fixed") && !e.classList.contains("hidden") && e.id !== "pt-tabbar") e.classList.add("hidden"); }); try { app.closeSheet(); } catch (e) {} }')
+        p.evaluate('() => { document.querySelectorAll("#modal-settings").forEach(m => m.classList.add("hidden")); document.querySelectorAll("[id^=pt-]").forEach(e => { if (e.classList && e.classList.contains("fixed") && !e.classList.contains("hidden") && e.id !== "pt-tabbar") e.classList.add("hidden"); }); try { app.closeSheet(); } catch (e) {} try { if (PT.tour && PT.tour.at() >= 0) PT.tour.end(); if (PT.coach) PT.coach.close(); } catch (e) {} }')   # 3.34.0: the tour and the coach cover the page
         okk = p.evaluate('(n) => PT.guide.go(n)', h['nav']); p.wait_for_timeout(420)
+        if h['id'] in ('coach', 'tour') and not p.evaluate('(i) => !!document.getElementById(i === "coach" ? "pt-coach" : "pt-tour")', h['id']): bad.append(h['id'])
         kind, arg = h['nav'].split(':', 1)
         if kind == 'set' and arg != '#modal-settings':
             vis = p.evaluate('(s) => { const m = document.getElementById("modal-settings"); const e = m.querySelector(s); if (m.classList.contains("hidden") || !e) return false; for (let d = e.parentElement; d; d = d.parentElement) if (d.tagName === "DETAILS" && !d.open) return false; return true; }', arg)
