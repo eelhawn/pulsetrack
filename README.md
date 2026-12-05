@@ -3,7 +3,7 @@
 **A free workout tracker that lives on your phone and works with no internet.**
 Pick a program, log your sets, beat your records. No account, no ads, no sign-up. Your data stays on your phone (the optional live family board, off until you start or join one, sends only a small scrambled update).
 
-*Version 3.39.0*
+*Version 3.41.0*
 
 PulseTrack installs to your home screen like a normal app. It comes with **59 ready-made programs** (nearly all of them planned over several weeks, six of them two-a-day, with morning and evening sessions; 12-week plans from Arnold, Ronnie Coleman, Phil Heath and Kris Gethin, plus routines of pro bodybuilders like Mike Mentzer, Dorian Yates, Frank Zane, Chris Bumstead, Flex Wheeler, Lee Priest, Layne Norton, Reg Park, Dave Draper and Dexter Jackson) and **646 exercises**, and you can add your own of both. It has rest and interval timers, a separate **cardio and sports logger**, charts, personal records, a 1-rep-max calculator, body tracking, and a muscle map that shows what is recovered and what is behind. You can change how it looks (light or dark, 304 themes, any colour, 40 fonts).
 
@@ -826,7 +826,7 @@ App pop-ups (confirmations, text boxes, lists) match your theme in light or dark
 **Offline, in detail (new in 2.58.0).**
 - **A weak connection opens the saved app.** A phone with one bar of signal, a gym wifi that has not logged you in, or a dead mobile connection can leave a request hanging for a minute without ever failing, which is not the same as airplane mode. The app used to wait on it. Now, if the network has not answered within 4 seconds, it opens the saved copy and keeps trying in the background to refresh it.
 - **A wifi login page can no longer replace the app.** Hotel, gym and airport wifi often answer every address with a login page. The app now checks that what came back is really its own file, and otherwise acts as if it were offline.
-- **It tells you.** Settings → App says **Works offline ✓**, the Settings list shows "Version 3.39.0 · works offline ✓", and the side menu has a small "offline ✓" next to the version. When the saved copy is missing (the phone cleaned it up, or the first save never finished) it says **Not saved for offline yet** with a **Save now** button, and it saves the copy again by itself the next time you open the app or come back online.
+- **It tells you.** Settings → App says **Works offline ✓**, the Settings list shows "Version 3.41.0 · works offline ✓", and the side menu has a small "offline ✓" next to the version. When the saved copy is missing (the phone cleaned it up, or the first save never finished) it says **Not saved for offline yet** with a **Save now** button, and it saves the copy again by itself the next time you open the app or come back online.
 - **Home screen app:** it asks the phone to keep the saved copy and your data from being cleaned up automatically. Phones allow this for installed apps without asking.
 - Saving a new version is all or nothing: the app is only replaced once all three files (`index.html`, `exercises.js`, `programs.js`) came back whole (the openGym library, `opengym-exercises.js`, is saved too but never holds an update back), so you never end up with half of an update.
 
@@ -896,7 +896,7 @@ Upload these to your GitHub repo, all in the same folder:
 - **Build:** `python3 tools/build.py` writes `index.html`; `python3 tools/build.py --check` says whether `index.html` matches `src/` (the first test run checks it too). Never edit `index.html` by hand.
 - **New feature:** `python3 tools/new_module.py 2.71.0 "what it does"` makes the next `src/js` file and adds it to the page before the last script. For a change to something that already exists, edit its file.
 - **New release:** `python3 tools/bump.py 2.71.0` sets `src/VERSION`, adds one to the cache number in `sw.js` (so phones fetch the new files), changes the version lines at the top of this file, and rebuilds. Then add the version history entry here.
-- **Tests:** `python3 tests/run_all.py` runs them all (`smoke.py`, `calendar.py`, `programs.py`, `looks.py`, `themes.py`, `home.py`, `weeks.py`, `fill.py`, `backup.py`, `taken.py`, `ui.py`, `install.py`, `live.py`, `group.py`, `fast.py`, `wrapped.py`, `nofront.py`, `isodip.py`, `split64.py`, `daysdone.py`, `nodips.py`, `opengym.py`, `equipment.py`, `importapps.py`, `smithback.py`, `corecardio.py`, `cardioapart.py`, `stairs.py`, `corerep.py`, `speed.py`, `weekdots.py`, `plain.py`, `legal.py`, `proglist.py`, `histedit.py`, `fillmode.py`, `morethemes.py`, `norewards.py`, `guide.py`, `muscles.py`, `steps.py`, `ollama.py`, `cloud.py`, `drawings.py`, `machines.py`, `starred.py`, `iphonebar.py`, `allmuscles.py`, `moving.py`, `goals.py`, `startdate.py`, `shortcuts.py`, `abtotal.py`, `joints.py`, `demos.py`, `machinedemo.py`, `machinefit.py`, `flyes.py`, `widerow.py`, `benchcount.py`, `ghostweight.py`, `sharmscurl.py`, `threesets.py`, `verticalpreacher.py`, `security.py`, `iphonebars.py`, `gstep.py`, `gedit.py`, `bestsets.py`, `noxp.py`, `drawfix.py`, `drawfix2.py`, `studio.py`, `calm.py`, `library.py`, `glook.py`, `giphone.py`, `wrappedyear.py`, `coach.py`, `tour.py`, `oneweighted.py`) in a real Chromium at phone size; each file also runs on its own. They need Python with Playwright installed.
+- **Tests:** `python3 tests/run_all.py` runs them all (`smoke.py`, `calendar.py`, `programs.py`, `looks.py`, `themes.py`, `home.py`, `weeks.py`, `fill.py`, `backup.py`, `taken.py`, `ui.py`, `install.py`, `live.py`, `group.py`, `fast.py`, `wrapped.py`, `nofront.py`, `isodip.py`, `split64.py`, `daysdone.py`, `nodips.py`, `opengym.py`, `equipment.py`, `importapps.py`, `smithback.py`, `corecardio.py`, `cardioapart.py`, `stairs.py`, `corerep.py`, `speed.py`, `weekdots.py`, `plain.py`, `legal.py`, `proglist.py`, `histedit.py`, `fillmode.py`, `morethemes.py`, `norewards.py`, `guide.py`, `muscles.py`, `steps.py`, `ollama.py`, `cloud.py`, `drawings.py`, `machines.py`, `starred.py`, `iphonebar.py`, `allmuscles.py`, `moving.py`, `goals.py`, `startdate.py`, `shortcuts.py`, `abtotal.py`, `joints.py`, `demos.py`, `machinedemo.py`, `machinefit.py`, `flyes.py`, `widerow.py`, `benchcount.py`, `ghostweight.py`, `sharmscurl.py`, `threesets.py`, `verticalpreacher.py`, `security.py`, `iphonebars.py`, `gstep.py`, `gedit.py`, `bestsets.py`, `noxp.py`, `drawfix.py`, `drawfix2.py`, `studio.py`, `calm.py`, `peek.py`, `rpe.py`, `library.py`, `glook.py`, `giphone.py`, `wrappedyear.py`, `coach.py`, `tour.py`, `oneweighted.py`) in a real Chromium at phone size; each file also runs on its own. They need Python with Playwright installed.
 - **The Neater look's outlines:** `src/css/11-pt-neat.css` is written by hand. `src/css/10-pt-neat-borders.css` is generated: after adding a feature that draws its own bordered cards, run `python3 tools/neat_borders.py` and it writes the matching quiet-outline rules. Dark themes give cards the lighter shade in `applyTheme` (`--z900`), which is what lifts them without an outline.
 - **Programs and exercises** are still edited in `programs.js` and `exercises.js` (see below). The build does not touch them.
 
@@ -923,6 +923,23 @@ PulseTrack is free software under the **GNU Affero General Public License v3.0**
 Using the app published at https://eelhawn.github.io/pulsetrack is covered by the [Terms of Service](TERMS.md) and the [Privacy Policy](PRIVACY.md). In short: it is a tracking tool, not medical or training advice, you train at your own risk, and nothing you log is ever sent to the developer. The Terms do not limit anything the AGPL lets you do with the source code.
 
 ## Version history
+
+**3.41.0**
+- **Track effort (RPE), off until you switch it on.** Settings → Appearance → **Track effort (RPE)**. When it is on, every set row has a small
+  effort box (6 to 10, in halves). The number is saved with the set and shows as @8 in History. Switching it off hides the boxes and keeps what you logged.
+  (Until now RPE was left out on purpose; this keeps it out of the way unless you want it.)
+- **The plate calculator draws the bar.** Above the list of plates it shows the bar with the plates on it, sized like real plates.
+- **An optional evening look.** In the theme gallery, Day/night now has an optional **Evening look** and start time between the day and night
+  ones, so the app can go morning, evening, late night. Leave it on None for the old two looks.
+- New test: `tests/rpe.py` (17 checks). 3.40.0 and 3.41.0 were released together.
+
+**3.40.0**
+- **Hold a theme to peek at it.** In the theme gallery, hold a theme for a moment: the sheet fades away and you see the real screen in that look.
+  Let go and your own look comes back. A normal tap still uses the theme.
+- **A colour for one program.** Settings → Appearance → **Colour for this program** picks an accent that is used while that program is your current
+  one (16 colours, or **Same as theme**). Your theme and its accent are not changed, and other programs keep the theme colour.
+- The year heatmap already exists (Progress → Training year → **Year view**), so nothing new was added for it.
+- New test: `tests/peek.py` (15 checks).
 
 **3.39.0**
 - **Reduce clutter (new, off by default).** Settings → Appearance has a **Reduce clutter** switch. When it is on, each exercise on the workout

@@ -1,0 +1,52 @@
+"""3.40.0 Hold a theme to peek at it, and a colour for one program."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import Checks, page
+
+c = Checks('peek')
+A600 = '() => getComputedStyle(document.documentElement).getPropertyValue("--a600").trim()'
+with page(w=390, h=844) as p:
+    p.wait_for_function('() => typeof PT !== "undefined" && !!PT.peek && !!PT.progAccent && !!app', timeout=40000)
+    p.wait_for_timeout(600)
+    # ---- a colour for one program
+    progs = p.evaluate('() => app.data.programs.filter(x => (x.days || []).length).slice(0, 2).map(x => x.id)')
+    p.evaluate('id => app.selectProgram(app.data.programs.find(x => x.id === id), null, true)', progs[0]); p.wait_for_timeout(300)
+    base = p.evaluate(A600)
+    c.eq(p.evaluate('() => PT.progAccent.get()'), '', 'no program colour by default')
+    p.evaluate('() => PT.progAccent.set("crimson")'); p.wait_for_timeout(200)
+    red = p.evaluate(A600)
+    c.ok(red != base, 'a program colour changes the accent (%s -> %s)' % (base, red))
+    c.ok(p.evaluate('() => app.settings.accent') != 'crimson', 'the theme accent itself is not changed')
+    p.evaluate('id => app.selectProgram(app.data.programs.find(x => x.id === id), null, true)', progs[1]); p.wait_for_timeout(300)
+    c.eq(p.evaluate(A600), base, 'another program keeps the theme colour')
+    p.evaluate('id => app.selectProgram(app.data.programs.find(x => x.id === id), null, true)', progs[0]); p.wait_for_timeout(300)
+    c.eq(p.evaluate(A600), red, 'switching back brings the program colour back')
+    p.evaluate('() => PT.progAccent.set("")'); p.wait_for_timeout(200)
+    c.eq(p.evaluate(A600), base, 'Same as theme removes it')
+    # ---- peek
+    p.evaluate('PT.look.apply("classic")'); p.wait_for_timeout(300)
+    start = p.evaluate('() => [app.settings.preset, app.settings.accent, app.settings.bg].join("/")')
+    p.evaluate('PT.look.openGallery()'); p.wait_for_selector('#pt-gal:not(.hidden) .pt-gal-it')
+    p.locator('#pt-gal .pt-gal-chip[data-fam="all"]').click()
+    target = p.evaluate('() => PT.look.PRESETS.find(x => x.id === "studio-ember").id')
+    cell = p.locator('#pt-gal .pt-gal-it[data-look="%s"]' % target)
+    cell.scroll_into_view_if_needed()
+    cell.dispatch_event('pointerdown'); p.wait_for_timeout(700)
+    c.ok(p.evaluate('() => PT.peek.active'), 'holding a theme starts a peek')
+    c.eq(p.evaluate('() => document.getElementById("pt-gal").style.opacity'), '0', 'the gallery fades away while you hold')
+    c.eq(p.evaluate('() => app.settings.preset'), target, 'the screen is in that theme while you hold')
+    p.evaluate('() => document.dispatchEvent(new Event("pointerup"))'); p.wait_for_timeout(300)
+    c.ok(not p.evaluate('() => PT.peek.active'), 'letting go ends the peek')
+    c.eq(p.evaluate('() => [app.settings.preset, app.settings.accent, app.settings.bg].join("/")'), start, 'your own look comes back')
+    c.eq(p.evaluate('() => document.getElementById("pt-gal").style.opacity'), '', 'and the gallery is back')
+    cell.dispatch_event('click'); p.wait_for_timeout(200)
+    c.eq(p.evaluate('() => app.settings.preset'), start.split('/')[0], 'the click that ends a hold does not choose the theme')
+    p.wait_for_timeout(600)
+    cell.click(); p.wait_for_timeout(300)
+    c.eq(p.evaluate('() => app.settings.preset'), target, 'a normal tap still uses the theme')
+    # a quick tap is not a peek
+    p.evaluate('PT.look.apply("classic")'); p.wait_for_timeout(200)
+    cell.dispatch_event('pointerdown'); p.wait_for_timeout(100)
+    p.evaluate('() => document.dispatchEvent(new Event("pointerup"))'); p.wait_for_timeout(600)
+    c.ok(not p.evaluate('() => PT.peek.active'), 'a short press does not start a peek')
+c.done()

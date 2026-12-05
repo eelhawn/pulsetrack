@@ -60,7 +60,7 @@
   }
   function gridView() {
     const n = L.PRESETS.length;
-    return `<p class="text-xs text-zinc-400">${n} themes${note ? " · " + esc(note) : " · tap one to use it"}</p>${actions()}${shuffleRow()}
+    return `<p class="text-xs text-zinc-400">${n} themes${note ? " · " + esc(note) : " · tap one to use it, hold to peek"}</p>${actions()}${shuffleRow()}
       <div id="pt-gal-sticky"><input type="search" id="pt-gal-q" placeholder="Find a theme by name" value="${esc(q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Find a theme by name">
       <div id="pt-gal-chips">${chips()}</div></div><div id="pt-gal-list">${grid()}</div>`;
   }
@@ -81,10 +81,12 @@
       + (L.mine().length ? `<optgroup label="Mine">${L.mine().map(p => `<option value="${esc(p.id)}"${p.id === sel ? " selected" : ""}>${esc(p.label)}</option>`).join("")}</optgroup>` : "");
     const row = (t, inner) => `<label class="block"><span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">${t}</span>${inner}</label>`;
     return `<button type="button" class="pt-gal-act tap-active" data-act="back" style="text-align:left">← Back</button>
-      <p class="text-xs text-zinc-400">Switch looks by itself: a bright one for the day and a dark one for the evening. It changes at the times below, and you can still pick any theme in between.</p>
+      <p class="text-xs text-zinc-400">Switch looks by itself: a bright one for the day and a dark one for the evening. It changes at the times below (add an evening look if you want three), and you can still pick any theme in between.</p>
       <button type="button" class="pt-gal-act tap-active" data-act="autotoggle" role="switch" aria-checked="${!!a.on}" style="width:100%">${a.on ? "Day & night is on. Tap to turn it off" : "Day & night is off. Tap to turn on"}</button>
       ${row("Day look", `<select data-auto="day">${opts(a.day || "paper")}</select>`)}
       ${row("Starts at", `<input type="time" data-auto="dayAt" value="${esc(a.dayAt || "07:00")}">`)}
+      ${row("Evening look (optional)", `<select data-auto="evening"><option value="">None, go straight to night</option>${opts(a.evening || "")}</select>`)}
+      ${row("Evening starts at", `<input type="time" data-auto="eveningAt" value="${esc(a.eveningAt || "17:30")}">`)}
       ${row("Night look", `<select data-auto="night">${opts(a.night || "classic")}</select>`)}
       ${row("Starts at", `<input type="time" data-auto="nightAt" value="${esc(a.nightAt || "19:30")}">`)}`;
   }
@@ -195,8 +197,12 @@
   function slotNow(cfg, now) {
     const d = mins(cfg.dayAt), n = mins(cfg.nightAt); if (d == null || n == null || d === n) return null;
     const t = now == null ? new Date().getHours() * 60 + new Date().getMinutes() : now;
-    const day = d < n ? (t >= d && t < n) : (t >= d || t < n);
-    return day ? "day" : "night";
+    // 3.41.0: an optional evening look between the day and the night ones. The current slot is the one that started most recently.
+    const S = [["day", d], ["night", n]], e = cfg.evening ? mins(cfg.eveningAt) : null;
+    if (e != null && e !== d && e !== n) S.push(["evening", e]);
+    let best = null, gap = 1e9;
+    S.forEach(([name, at]) => { const g = (t - at + 1440) % 1440; if (g < gap) { gap = g; best = name; } });
+    return best;
   }
   function autoCheck(now) {
     const a = A(); if (!a || !a.settings) return;
