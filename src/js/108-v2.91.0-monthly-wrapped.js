@@ -489,7 +489,8 @@
     #pt-wr-share { background: rgb(var(--a600)); color: #fff; }
     #pt-wr-done { background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); color: rgb(var(--z100)); }
     #pt-wr-play, #pt-wry-play { background: rgb(var(--a500) / .14); border: 1px solid rgb(var(--a500) / .5); color: rgb(var(--a300)); }
-    html[data-mode="light"] #pt-wr-play, html[data-mode="light"] #pt-wry-play { color: rgb(var(--a700, var(--a600))); }
+    html[data-mode="light"] #pt-wr-play, html[data-mode="light"] #pt-wry-play { color: rgb(var(--a600)); color: color-mix(in srgb, rgb(var(--a600)) 70%, #000); }
+    html[data-mode="light"] #pt-wr-play, html[data-mode="light"] #pt-wry-play { color: rgb(var(--a600)); color: color-mix(in srgb, rgb(var(--a600)) 70%, #000); }
     @media (min-width: 640px) { #pt-wr { left: calc(50% - 220px); right: auto; width: 440px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .7); } }
   `;
   document.head.appendChild(css);

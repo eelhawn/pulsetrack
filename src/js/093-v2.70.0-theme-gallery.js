@@ -12,7 +12,7 @@
   const L = PT.look, K = PT.kit, esc = K.esc;
   const A = () => window.app;
   const GAL = "pt-gal";
-  let cat = "all", view = "grid", note = "", q = "";
+  let fam = "top", cat = "", view = "grid", note = "", q = "";
 
   const allLooks = () => L.PRESETS.concat(L.mine());
   const labelOf = id => { const p = L.byId(id); return p ? p.label : ""; };
@@ -20,9 +20,22 @@
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
   /* ------------------------------------------------------------ the pieces of the screen */
+  // 3.38.0: 26 group buttons in one row was too much to look at. Four families, and a second row with that family's groups.
+  const FAMS = [["top", "Top picks", ["studio", "dark", "light"]], ["colour", "Colours", ["color", "neon", "pastel", "sweet", "gem", "metal", "warm", "pure", "purel"]],
+    ["world", "Nature & sky", ["nature", "season", "sky", "space", "places"]], ["fun", "Fun", ["gym", "games", "sports", "music", "food", "retro", "type", "mood"]]];
+  const famCats = id => { const f = FAMS.find(x => x[0] === id); if (!f) return []; const known = [].concat(...FAMS.map(x => x[2])); return f[2].concat(id === "fun" ? L.CATS.map(c => c[0]).filter(c => !known.includes(c)) : []); };
+  const famOf = c => (FAMS.find(x => famCats(x[0]).includes(c)) || [])[0] || "fun";
+  const nameOf = c => (L.CATS.find(x => x[0] === c) || [c, c])[1];
+  L.FAMILIES = FAMS;
   function chips() {
-    const n = L.mine().length, list = L.CATS.concat([["mine", "Mine" + (n ? " (" + n + ")" : "")]]);
-    return `<div class="pt-gal-chips" role="group" aria-label="Theme groups">${list.map(c => `<button type="button" class="pt-gal-chip tap-active" data-cat="${c[0]}" aria-pressed="${!q.trim() && cat === c[0]}">${esc(c[1])}</button>`).join("")}</div>`;
+    const n = L.mine().length, ask = !q.trim();
+    const row1 = FAMS.map(f => [f[0], f[1]]).concat([["all", "All"], ["mine", "Mine" + (n ? " (" + n + ")" : "")]]);
+    let html = `<div class="pt-gal-chips" role="group" aria-label="Theme families">${row1.map(c => `<button type="button" class="pt-gal-chip tap-active" data-fam="${c[0]}" aria-pressed="${ask && fam === c[0]}">${esc(c[1])}</button>`).join("")}</div>`;
+    if (FAMS.some(f => f[0] === fam)) {
+      const subs = famCats(fam);
+      html += `<div class="pt-gal-chips pt-gal-sub" role="group" aria-label="Theme groups">${[["", "Everything"]].concat(subs.map(c => [c, nameOf(c)])).map(c => `<button type="button" class="pt-gal-chip tap-active" data-cat="${c[0]}" aria-pressed="${ask && cat === c[0]}">${esc(c[1])}</button>`).join("")}</div>`;
+    }
+    return html;
   }
   function actions() {
     const auto = A().settings.autoLook && A().settings.autoLook.on;
@@ -36,8 +49,8 @@
     const cur = A().settings.preset;
     const needle = q.trim().toLowerCase();
     const list = needle ? allLooks().filter(p => (p.label || "").toLowerCase().includes(needle) || (p.id || "").toLowerCase().includes(needle))
-      : cat === "mine" ? L.mine() : cat === "all" ? L.PRESETS : L.PRESETS.filter(p => p.cat === cat);
-    if (!list.length) return `<div class="pt-gal-empty">${needle ? "No theme has “" + esc(q.trim()) + "” in its name." : cat === "mine" ? "Nothing saved yet. Make a look you like, then tap Save." : "No themes here."}</div>`;
+      : fam === "mine" ? L.mine() : fam === "all" ? L.PRESETS : cat ? L.PRESETS.filter(p => p.cat === cat) : L.PRESETS.filter(p => famCats(fam).includes(p.cat));
+    if (!list.length) return `<div class="pt-gal-empty">${needle ? "No theme has “" + esc(q.trim()) + "” in its name." : fam === "mine" ? "Nothing saved yet. Make a look you like, then tap Save." : "No themes here."}</div>`;
     return `<div class="pt-gal-grid">${list.map(p => `<div class="pt-gal-cell">
       <button type="button" class="pt-gal-it tap-active" data-look="${esc(p.id)}" aria-current="${cur === p.id}">${L.previewOf(p)}</button><span class="pt-gal-tick" aria-hidden="true">✓</span>
       ${p.id.startsWith("my-") ? `<button type="button" class="pt-gal-x tap-active" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.label)}">✕</button>` : ""}</div>`).join("")}</div>`;
@@ -91,12 +104,13 @@
     const a = A(); if (!a) return;
     const el = K.sheet(GAL, 60);
     view = startView || "grid"; note = "";
-    if (!L.CATS.some(c => c[0] === cat) && cat !== "mine") cat = "all";
+    if (fam !== "mine" && fam !== "all" && !FAMS.some(f => f[0] === fam)) fam = "top"; if (cat && !L.CATS.some(c => c[0] === cat)) cat = "";
     const card = K.openSheet(el, K.head("Themes", "Pick a look for the whole app") + '<div id="pt-gal-body" class="space-y-3"></div>');
     paint(el);
     card.addEventListener("click", async e => {
       const t = e.target.closest("button"); if (!t) return;
-      if (t.dataset.cat) { cat = t.dataset.cat; q = ""; paint(el); return; }
+      if (t.dataset.fam) { fam = t.dataset.fam; cat = ""; q = ""; paint(el); return; }
+      if (t.dataset.cat !== undefined) { cat = t.dataset.cat; if (cat) fam = famOf(cat); q = ""; paint(el); return; }
       if (t.dataset.shuf) { shuffleOne(t.dataset.shuf); paint(el); return; }
       if (t.dataset.look) { if (L.apply(t.dataset.look)) { note = labelOf(t.dataset.look) + " is on"; paint(el); } return; }
       if (t.dataset.del) {
@@ -146,7 +160,7 @@
     const name = await PT.prompt("Name this look:", "", { title: "Save this look", ok: "Save", type: "text" });
     if (name == null) return false;
     const m = L.saveMine(name || "My look"); if (!m) return false;
-    note = "saved as " + m.label; cat = "mine"; a.toast("Saved \"" + m.label + "\"");
+    note = "saved as " + m.label; fam = "mine"; cat = ""; a.toast("Saved \"" + m.label + "\"");
     return true;
   }
   /** change one thing only (colour, background, font, effect or corners) and keep the rest */

@@ -22,7 +22,7 @@ with page() as p:
     p.evaluate('app.showView("programs")'); p.wait_for_selector('.pgx-gb:not([hidden]) .pgx-pr')
     c.eq(border('.pgx-pr'), 'rgba(0, 0, 0, 0)', 'a program row has no outline')
     c.ok(border('#pgx-q') != 'rgba(0, 0, 0, 0)', 'the search box keeps a soft outline')
-    c.eq(p.evaluate('getComputedStyle(document.querySelector("#pt-prog-tools > #btn-import-program")).backgroundColor'), 'rgba(0, 0, 0, 0)', 'tool buttons are quiet')
+    c.ok(p.evaluate('getComputedStyle(document.querySelector("#pt-prog-tools > #btn-import-program")).borderTopColor') != 'rgba(0, 0, 0, 0)', 'tool buttons keep a visible outline (3.38.0)')
 
     # ---- the switch in Settings -> Appearance
     p.evaluate('app.buildAppearanceUI && app.buildAppearanceUI()')

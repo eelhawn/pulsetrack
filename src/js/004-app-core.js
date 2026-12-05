@@ -223,7 +223,9 @@
       }
 
       static getSettings() {
-        try { const st = PTLS.getItem(STORAGE_KEY_SETTINGS); return st ? (JSON.parse(st) || { showLogger: true }) : { showLogger: true }; } catch (e) { return { showLogger: true }; }
+        // 3.38.0: a brand-new install starts on the PulseTrack look (silver on true black, Big Shoulders); anyone who already has saved settings keeps theirs
+        const fresh = () => ({ showLogger: true, theme: "dark", accent: "pewter", bg: "amoled", bgfx: "spotlight", font: "bigshoulders", round: "round", card: "filled", btn: "solid", nav: "labels", density: "roomy", preset: "studio-pulsetrack" });
+        try { const st = PTLS.getItem(STORAGE_KEY_SETTINGS); return st ? (JSON.parse(st) || { showLogger: true }) : fresh(); } catch (e) { return { showLogger: true }; }
       }
 
       static saveSettings(settings) {

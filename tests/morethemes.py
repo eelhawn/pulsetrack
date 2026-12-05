@@ -51,7 +51,7 @@ with page() as p:
     # the gallery shows each group
     p.evaluate('PT.look.openGallery()'); p.wait_for_selector('#pt-gal:not(.hidden) .pt-gal-it')
     for k in NEW:
-        p.locator('#pt-gal .pt-gal-chip[data-cat="%s"]' % k).click(); p.wait_for_timeout(150)
+        p.locator('#pt-gal .pt-gal-chip[data-fam="%s"]' % p.evaluate('k => (PT.look.FAMILIES.find(f => f[2].includes(k)) || PT.look.FAMILIES[3])[0]', k)).click(); p.locator('#pt-gal .pt-gal-chip[data-cat="%s"]' % k).click(); p.wait_for_timeout(150)
         c.eq(p.locator('#pt-gal .pt-gal-it').count(), len([t for t in mine if t['cat'] == k]), 'the %s button shows its themes' % k)
     c.ok(p.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'no sideways scroll')
 

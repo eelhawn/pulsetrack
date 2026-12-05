@@ -10,7 +10,7 @@ EMO = re.compile('[\U0001F3CB\U0001F3A4\U0001F3AF\U0001F501\U0001F3A5\U0001F4DDâ
 with page(w=390, h=844) as p:
     p.wait_for_function('() => typeof PT !== "undefined" && !!PT.look && !!PT.ico', timeout=40000)
     ids = p.evaluate('() => PT.look.PRESETS.filter(x => x.cat === "studio").map(x => x.id)')
-    c.eq(len(ids), 14, 'fourteen Studio themes')
+    c.eq(len(ids), 15, 'fifteen Studio themes')
     c.ok(p.evaluate('() => PT.look.CATS.some(x => x[0] === "studio")'), 'the Studio group is in the gallery')
     c.ok(all(p.evaluate('i => PT.look.apply(i)', i) for i in ids), 'every Studio theme applies')
     c.ok(p.evaluate('() => PT.look.PRESETS.filter(x => x.cat === "studio").every(x => PT.look.ACCENTS.some(a => a.id === x.s.accent))'), 'each theme uses an accent that exists')

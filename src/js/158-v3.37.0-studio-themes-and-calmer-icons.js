@@ -29,6 +29,7 @@
   const D = (id, label, accent, bg, o) => T(id, label, Object.assign({ theme: "dark", accent, bg }, o));
   const Lt = (id, label, accent, bgL, o) => T(id, label, Object.assign({ theme: "light", accent, bgL }, o));
 
+  D("studio-pulsetrack", "PulseTrack", "pewter", "amoled", { bgfx: "spotlight", font: "bigshoulders", round: "round", card: "filled", btn: "solid", nav: "labels" });
   D("studio-obsidian", "Obsidian glass", "platinum", "obsidian", { bgfx: "grain", font: "inter", round: "normal", card: "raised", btn: "soft", nav: "floating" });
   D("studio-ember", "Ember glow", "tangerine", "ember", { bgfx: "glow", font: "worksans", round: "normal", card: "filled", btn: "solid" });
   D("studio-deepsea", "Deep sea", "arctic", "deepsea", { bgfx: "waves", font: "outfit", round: "round", card: "glass", btn: "soft", nav: "floating" });
