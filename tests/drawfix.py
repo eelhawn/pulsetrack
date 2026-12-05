@@ -63,10 +63,11 @@ with page(w=400, h=300) as p:
     c.eq(p.evaluate('() => PT.figure.classify("Barbell Wrist Curls").id'), 'wrist_curl', 'Barbell Wrist Curls stays the seated wrist curl')
     c.ok(p.evaluate('() => PT.musclesOf("Behind-The-Back Barbell Wrist Curls").muscles[0].muscle_id') == 'forearm_flexors', 'its muscles: the forearm flexors')
 
-    # ---- weighted decline sit-ups
-    c.eq(p.evaluate('() => PT.equip.of("Weighted Decline Sit-Ups").items'), ['ab_bench', 'plate'], 'Weighted Decline Sit-Ups: the decline bench and a plate')
-    c.eq(p.evaluate('() => (PT.machineDemo.posesOf("Weighted Decline Sit-Ups") || {}).machine'), 'ab_bench', 'its demo is on the decline bench')
-    c.eq(p.evaluate('() => PT.equip.of("Weighted Sit-Ups").items'), ['plate'], 'Weighted Sit-Ups (not decline) stay on the floor')
+    # ---- weighted decline sit-ups (3.35.0: one exercise with Decline Sit-Ups; a plate in the name still draws the plate)
+    c.eq(p.evaluate('() => PT.equip.of("Plate Decline Sit-Ups").items'), ['ab_bench', 'plate'], 'a plate decline sit-up: the decline bench and a plate')
+    c.eq(p.evaluate('() => (PT.machineDemo.posesOf("Plate Decline Sit-Ups") || {}).machine'), 'ab_bench', 'its demo is on the decline bench')
+    c.eq(p.evaluate('() => [PT.equip.of("Decline Sit-Ups").items, PT.equip.of("Weighted Decline Sit-Ups").items, (PT.machineDemo.posesOf("Decline Sit-Ups") || {}).machine]'), [['ab_bench'], ['ab_bench'], 'ab_bench'], 'Decline Sit-Ups (and its old weighted name) is on the decline bench, not the floor')
+    c.eq(p.evaluate('() => PT.equip.of("Plate Sit-Ups").items'), ['plate'], 'a plate sit-up (not decline) stays on the floor')
     c.eq(p.errors, [], 'no errors')
 
 sys.exit(c.done())

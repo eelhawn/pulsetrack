@@ -32,7 +32,7 @@ with page() as p:
     c.eq([e['reps'] for d in prog['days'] for e in d['exercises'] if e['name'] == 'Stairmaster'], ['%s min' % (('%g' % (20 + 2.5 * k))) for k in range(16)], 'the StairMaster climbs from 20 min (Day 4) by 2.5 min a Core & Cardio day to 57.5 min (Day 64)')
     prog['days'] = prog['days'][:16]
     W = [d for d in prog['days'] if d['exercises'] and 'Core & Cardio' not in d['title']]
-    c.eq([[e['name'] for e in d['exercises']] for d in prog['days']][3::4], [['Weighted Decline Sit-Ups', "Captain's Chair Leg Raises", 'Russian Twists', 'Stairmaster']] * 4, 'each Core & Cardio day: weighted decline sit-ups, captain\'s chair leg raises and Russian twists, then the StairMaster')
+    c.eq([[e['name'] for e in d['exercises']] for d in prog['days']][3::4], [['Decline Sit-Ups', "Captain's Chair Leg Raises", 'Russian Twists', 'Stairmaster']] * 4, 'each Core & Cardio day: decline sit-ups, captain\'s chair leg raises and Russian twists, then the StairMaster')
     c.eq({(e['sets'], e['reps']) for d in prog['days'] for e in d['exercises'] if 'Core & Cardio' in d['title'] and e['name'] != 'Stairmaster'}, {(5, '40-60')}, 'each of the three: 5 sets of 40-60 (200-300 reps)')
     c.ok(not any('Core' == p.evaluate('(n) => PT.category(n)', e['name']) for d in prog['days'] if 'Legs' in d['title'] for e in d['exercises']), 'no ab work left on the leg days')
     c.eq([len(d['exercises']) for d in prog['days']], [8, 8, 11, 4, 9, 8, 11, 4, 8, 8, 11, 4, 9, 8, 11, 4], 'exercises per day')

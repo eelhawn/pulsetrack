@@ -32,7 +32,7 @@ with page() as p:
     c.eq(p.evaluate(f'() => {b}.title'), "Ilhaan's 3 Day Split", "the program is called Ilhaan's 3 Day Split")
     c.eq(p.evaluate(f'() => {b}.days.filter(d => /Core & Cardio/.test(d.title)).map(d => d.dayNumber)'), list(range(4, 65, 4)), 'Day 4, 8, 12 ... 64 are Core & Cardio days')
     c.eq(p.evaluate(f'() => {b}.days.filter(d => !d.exercises.length).length'), 0, 'no plain rest days left')
-    c.eq(p.evaluate(f'() => {b}.days.find(d => d.dayNumber === 8).exercises.map(e => [e.name, e.sets, e.reps])'), [['Weighted Decline Sit-Ups', 5, '40-60'], ["Captain's Chair Leg Raises", 5, '40-60'], ['Russian Twists', 5, '40-60'], ['Stairmaster', 1, '22.5 min']], 'Day 8 (since 2.104.0): 200-300 reps each of three ab exercises, then the StairMaster')
+    c.eq(p.evaluate(f'() => {b}.days.find(d => d.dayNumber === 8).exercises.map(e => [e.name, e.sets, e.reps])'), [['Decline Sit-Ups', 5, '40-60'], ["Captain's Chair Leg Raises", 5, '40-60'], ['Russian Twists', 5, '40-60'], ['Stairmaster', 1, '22.5 min']], 'Day 8 (since 2.104.0): 200-300 reps each of three ab exercises, then the StairMaster')
     c.eq(p.evaluate(f'() => {b}.days.filter(d => /Legs/.test(d.title)).every(d => /Legs & Calves/.test(d.title) && d.exercises.every(e => PT.category(e.name) !== "Core"))'), True, 'the leg days are "Legs & Calves", with no ab work')
     c.eq(p.evaluate(f'() => {{ const k = app.exKind({b}.days[3].exercises[3]); return !!(k.cardio || k.dist); }}'), True, 'the StairMaster is a cardio row')
 

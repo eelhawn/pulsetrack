@@ -1444,10 +1444,6 @@
     "Waiter Curls": ["curl", "dumbbell"],
     "Wall Sit": ["wall_sit", null],
     "Wall Slides": ["wall_slide", null],
-    "Weighted Crunches": ["crunch", "plate"],
-    "Weighted Decline Sit-Ups": ["sit_up", "plate"],
-    "Weighted Russian Twists": ["russian_twist", "plate"],
-    "Weighted Sit-Ups": ["sit_up", "plate"],
     "World's Greatest Stretch": ["worlds_greatest", null],
     "Z Press": ["overhead_press_seated", "barbell"]
   }/*END EXACT*/;

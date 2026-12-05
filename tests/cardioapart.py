@@ -51,7 +51,7 @@ for w in (390, 360):
         txt = finish(p)
         c.ok('15/15' in txt.replace(' ', ''), '%dpx: Ready to save counts 15/15 sets' % w)
         s = p.evaluate(LAST)
-        c.eq([s['n'], s['sets'], s['ex']], [n0 + 1, 15, ['Weighted Decline Sit-Ups', "Captain's Chair Leg Raises", 'Russian Twists']], '%dpx: the workout in History has the 15 ab sets and no StairMaster' % w)
+        c.eq([s['n'], s['sets'], s['ex']], [n0 + 1, 15, ['Decline Sit-Ups', "Captain's Chair Leg Raises", 'Russian Twists']], '%dpx: the workout in History has the 15 ab sets and no StairMaster' % w)
         logs = p.evaluate(LOGS)
         c.eq(len(logs), 1, '%dpx: one Cardio & Sports session' % w)
         c.eq([logs[0]['act'], logs[0]['name'], logs[0]['sec'], logs[0]['dist']], ['stairs', 'StairMaster / Stair Climber', 1500, 0], '%dpx: StairMaster, 25 min' % w)
@@ -70,7 +70,7 @@ with page() as p:   # no minutes: nothing sent
     setup(p, walk='')
     finish(p)
     c.eq(p.evaluate(LOGS), [], 'a StairMaster row with no minutes sends nothing')
-    c.eq(p.evaluate(LAST)['ex'], ['Weighted Decline Sit-Ups', "Captain's Chair Leg Raises", 'Russian Twists'], 'and is still not part of the workout')
+    c.eq(p.evaluate(LAST)['ex'], ['Decline Sit-Ups', "Captain's Chair Leg Raises", 'Russian Twists'], 'and is still not part of the workout')
     c.eq(p.errors, [], 'no page errors')
 
 with page() as p:   # switched off: as before

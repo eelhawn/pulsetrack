@@ -8,7 +8,7 @@ c = Checks('corerep')
 ID = 'my_6day_chest_back_legs_sharms'
 PROG = f'app.data.programs.find(x => x.id === "{ID}")'
 ROWS = lambda src: f'(n) => {src}.days.find(x => x.dayNumber === n).exercises.map(e => [e.name, e.sets, e.reps])'
-THREE = [['Weighted Decline Sit-Ups', 5, '40-60'], ["Captain's Chair Leg Raises", 5, '40-60'], ['Russian Twists', 5, '40-60']]
+THREE = [['Decline Sit-Ups', 5, '40-60'], ["Captain's Chair Leg Raises", 5, '40-60'], ['Russian Twists', 5, '40-60']]
 SHOTS = '/tmp/claude-0/-home-claude/395da5c4-9b49-54b4-93e4-f9926c59aa1c/scratchpad/'
 
 with page() as p:

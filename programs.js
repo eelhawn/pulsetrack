@@ -1618,12 +1618,13 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arn_p2_d1_e3",
-      "name": "Weighted Chin-Ups",
+      "name": "Chin-Ups",
       "sets": 5,
       "reps": "15, 12, 8, 6, 4",
       "restSeconds": 15,
       "type": "superset",
-      "link": true
+      "link": true,
+      "notes": "Add weight."
      },
      {
       "id": "arn_p2_d1_e3b",
@@ -2063,12 +2064,13 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_blueprint_cuts_phase2_d4_e3",
-      "name": "Weighted Chin-Ups",
+      "name": "Chin-Ups",
       "sets": 5,
       "reps": "15, 12, 8, 6, 4",
       "restSeconds": 15,
       "type": "superset",
-      "link": true
+      "link": true,
+      "notes": "Add weight."
      },
      {
       "id": "arnold_blueprint_cuts_phase2_d4_e4",
@@ -3410,12 +3412,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "fst7_l1_w1_d1_e8",
-      "name": "Weighted Dips",
+      "name": "Triceps Dips",
       "sets": 3,
       "reps": "8-10",
       "restSeconds": 90,
       "type": "standard",
-      "notes": "Add five partial reps on your last set."
+      "notes": "Add weight. Add five partial reps on your last set."
      },
      {
       "id": "fst7_l1_w1_d1_e9",
@@ -3587,12 +3589,13 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "fst7_l1_w1_d3_e8b",
-      "name": "Weighted Russian Twists",
+      "name": "Russian Twists",
       "sets": 4,
       "reps": "14-20",
       "restSeconds": 15,
       "type": "giantset",
-      "link": true
+      "link": true,
+      "notes": "Add weight."
      },
      {
       "id": "fst7_l1_w1_d3_e8c",
@@ -3832,12 +3835,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "fst7_l1_w2_d1_e8",
-      "name": "Weighted Dips",
+      "name": "Triceps Dips",
       "sets": 3,
       "reps": "8-10",
       "restSeconds": 90,
       "type": "standard",
-      "notes": "Add five partial reps on your last set."
+      "notes": "Add weight. Add five partial reps on your last set."
      },
      {
       "id": "fst7_l1_w2_d1_e9",
@@ -4009,12 +4012,13 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "fst7_l1_w2_d3_e8b",
-      "name": "Weighted Russian Twists",
+      "name": "Russian Twists",
       "sets": 4,
       "reps": "14-20",
       "restSeconds": 15,
       "type": "giantset",
-      "link": true
+      "link": true,
+      "notes": "Add weight."
      },
      {
       "id": "fst7_l1_w2_d3_e8c",
@@ -19309,7 +19313,7 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "w10_d65_e5",
-      "name": "Weighted Sit-ups",
+      "name": "Sit-Ups",
       "sets": 4,
       "reps": "8-12",
       "restSeconds": 45,
@@ -40469,11 +40473,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w10monam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w10monam_e5",
@@ -40783,11 +40788,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w10wedam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w10wedam_e5",
@@ -41097,11 +41103,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w10friam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w10friam_e5",
@@ -41418,11 +41425,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w11monam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w11monam_e5",
@@ -41732,11 +41740,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w11wedam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w11wedam_e5",
@@ -42046,11 +42055,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w11friam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w11friam_e5",
@@ -42367,11 +42377,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w12monam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w12monam_e5",
@@ -42681,11 +42692,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w12wedam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w12wedam_e5",
@@ -42995,11 +43007,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "as12_w12friam_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "restAuto": true
+      "restAuto": true,
+      "notes": "Add weight."
      },
      {
       "id": "as12_w12friam_e5",
@@ -62726,11 +62739,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "mb12_d2_e4",
-      "name": "Weighted Triceps Dips",
+      "name": "Triceps Dips",
       "sets": 3,
       "reps": "8-12",
       "type": "standard",
-      "restSeconds": 90
+      "restSeconds": 90,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d2_e5",
@@ -62807,11 +62821,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "mb12_d3_e5",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 4,
       "reps": "8-12",
       "type": "standard",
-      "restSeconds": 90
+      "restSeconds": 90,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d3_e6",
@@ -63106,11 +63121,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "mb12_d9_e5",
-      "name": "Weighted Triceps Dips",
+      "name": "Triceps Dips",
       "sets": 3,
       "reps": "14-18",
       "type": "standard",
-      "restSeconds": 90
+      "restSeconds": 90,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d9_e6",
@@ -63309,11 +63325,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "mb12_d12_e6",
-      "name": "Weighted Crunches",
+      "name": "Crunches",
       "sets": 4,
       "reps": "18-20",
       "type": "standard",
-      "restSeconds": 60
+      "restSeconds": 60,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d12_e7",
@@ -63585,11 +63602,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "mb12_d17_e7",
-      "name": "Weighted Sit-Ups",
+      "name": "Sit-Ups",
       "sets": 3,
       "reps": "15-20",
       "type": "standard",
-      "restSeconds": 60
+      "restSeconds": 60,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d17_e8",
@@ -64244,11 +64262,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "mb12_d30_e4",
-      "name": "Weighted Sit-Ups",
+      "name": "Sit-Ups",
       "sets": 10,
       "reps": "10",
       "type": "standard",
-      "restSeconds": 50
+      "restSeconds": 50,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d30_e5",
@@ -64269,11 +64288,12 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "mb12_d31_e1",
-      "name": "Weighted Pull-Ups",
+      "name": "Pull-Ups",
       "sets": 10,
       "reps": "10",
       "type": "standard",
-      "restSeconds": 90
+      "restSeconds": 90,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d31_e2",
@@ -64375,11 +64395,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "mb12_d33_e3",
-      "name": "Weighted Triceps Dips",
+      "name": "Triceps Dips",
       "sets": 10,
       "reps": "10",
       "type": "standard",
-      "restSeconds": 60
+      "restSeconds": 60,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d33_e4",
@@ -64973,11 +64994,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "mb12_d45_e5",
-      "name": "Weighted Sit-Ups",
+      "name": "Sit-Ups",
       "sets": 5,
       "reps": "25, 20, 15, 10, 5",
       "type": "standard",
-      "restSeconds": 60
+      "restSeconds": 60,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d45_e6",
@@ -65878,15 +65900,16 @@ const BUILTIN_PROGRAMS = [
       "type": "superset",
       "restSeconds": 15,
       "link": true,
-      "notes": "Superset with Weighted Sit-Ups."
+      "notes": "Superset with Sit-Ups."
      },
      {
       "id": "mb12_d60_e6",
-      "name": "Weighted Sit-Ups",
+      "name": "Sit-Ups",
       "sets": 5,
       "reps": "30, 25, 20, 15, 10",
       "type": "superset",
-      "restSeconds": 60
+      "restSeconds": 60,
+      "notes": "Add weight."
      },
      {
       "id": "mb12_d60_e7",
@@ -76197,7 +76220,7 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "sergio_oliva_6day_d1_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 120,
@@ -76472,11 +76495,12 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "sergio_oliva_6day_d6_e1",
-      "name": "Weighted Sit-Ups",
+      "name": "Sit-Ups",
       "sets": 5,
       "reps": "10",
       "restSeconds": 30,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "sergio_oliva_6day_d6_e2",
@@ -76752,7 +76776,7 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "sergio_oliva_6day_d10_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 3,
       "reps": "15",
       "restSeconds": 120,
@@ -77033,12 +77057,12 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "sergio_oliva_6day_d15_e1",
-      "name": "Weighted Sit-Ups",
+      "name": "Sit-Ups",
       "sets": 3,
       "reps": "10",
       "restSeconds": 30,
       "type": "standard",
-      "notes": "Easy week: fewer sets, about 60% of your usual weights."
+      "notes": "Add weight. Easy week: fewer sets, about 60% of your usual weights."
      },
      {
       "id": "sergio_oliva_6day_d15_e2",
@@ -86341,12 +86365,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "dorian_yates_1987_92_build_d4_e2",
-      "name": "Weighted Chin-Ups",
+      "name": "Chin-Ups",
       "sets": 2,
       "reps": "6-8",
       "restSeconds": 120,
       "type": "standard",
-      "notes": "To failure."
+      "notes": "Add weight. To failure."
      },
      {
       "id": "dorian_yates_1987_92_build_d4_e3",
@@ -86724,16 +86748,16 @@ const BUILTIN_PROGRAMS = [
       "reps": "8-10",
       "restSeconds": 120,
       "type": "standard",
-      "notes": "Build week: one more set on Close-Grip Lat Pulldown and Weighted Chin-Ups, +2 reps on the other lifts. Close-grip pulldowns, to failure."
+      "notes": "Build week: one more set on Close-Grip Lat Pulldown and Chin-Ups, +2 reps on the other lifts. Close-grip pulldowns, to failure."
      },
      {
       "id": "dorian_yates_1987_92_build_d11_e2",
-      "name": "Weighted Chin-Ups",
+      "name": "Chin-Ups",
       "sets": 3,
       "reps": "6-8",
       "restSeconds": 120,
       "type": "standard",
-      "notes": "To failure."
+      "notes": "Add weight. To failure."
      },
      {
       "id": "dorian_yates_1987_92_build_d11_e3",
@@ -87044,16 +87068,16 @@ const BUILTIN_PROGRAMS = [
       "reps": "6-8",
       "restSeconds": 140,
       "type": "standard",
-      "notes": "Push week: heavier on Close-Grip Lat Pulldown and Weighted Chin-Ups (2 fewer reps, a little more rest). Close-grip pulldowns, to failure."
+      "notes": "Push week: heavier on Close-Grip Lat Pulldown and Chin-Ups (2 fewer reps, a little more rest). Close-grip pulldowns, to failure."
      },
      {
       "id": "dorian_yates_1987_92_build_d15_e2",
-      "name": "Weighted Chin-Ups",
+      "name": "Chin-Ups",
       "sets": 2,
       "reps": "4-6",
       "restSeconds": 140,
       "type": "standard",
-      "notes": "To failure."
+      "notes": "Add weight. To failure."
      },
      {
       "id": "dorian_yates_1987_92_build_d15_e3",
@@ -96795,11 +96819,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d1_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d1_e5",
@@ -97106,11 +97131,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d4_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d4_e5",
@@ -97417,11 +97443,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d7_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d7_e5",
@@ -97735,11 +97762,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d11_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d11_e5",
@@ -98051,11 +98079,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d14_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d14_e5",
@@ -98367,11 +98396,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d17_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d17_e5",
@@ -98683,11 +98713,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d20_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d20_e5",
@@ -98999,11 +99030,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d23_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d23_e5",
@@ -99315,11 +99347,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d26_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 5,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d26_e5",
@@ -99631,11 +99664,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d29_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 3,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d29_e5",
@@ -99947,11 +99981,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d32_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 3,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d32_e5",
@@ -100263,11 +100298,12 @@ const BUILTIN_PROGRAMS = [
      },
      {
       "id": "arnold_double_split_6day_d35_e4",
-      "name": "Weighted Chest Dips",
+      "name": "Chest Dips",
       "sets": 3,
       "reps": "15",
       "restSeconds": 105,
-      "type": "standard"
+      "type": "standard",
+      "notes": "Add weight."
      },
      {
       "id": "arnold_double_split_6day_d35_e5",
@@ -109017,7 +109053,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d4_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -109305,7 +109341,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d8_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -109587,7 +109623,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d12_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -109874,7 +109910,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d16_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -110155,7 +110191,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d20_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -110443,7 +110479,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d24_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -110725,7 +110761,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d28_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -111012,7 +111048,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d32_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -111293,7 +111329,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d36_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -111581,7 +111617,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d40_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -111863,7 +111899,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d44_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -112150,7 +112186,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d48_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -112431,7 +112467,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d52_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -112719,7 +112755,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d56_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -113001,7 +113037,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d60_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,
@@ -113288,7 +113324,7 @@ const BUILTIN_PROGRAMS = [
     "exercises": [
      {
       "id": "my_6day_chest_back_legs_sharms_d64_weighted-decline-sit-ups",
-      "name": "Weighted Decline Sit-Ups",
+      "name": "Decline Sit-Ups",
       "sets": 5,
       "reps": "40-60",
       "restSeconds": 45,

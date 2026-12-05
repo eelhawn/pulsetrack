@@ -16,9 +16,9 @@ def log_set(p, card, s, reps):
 
 with page(w=360, h=780) as p:
     p.wait_for_function('() => typeof PT !== "undefined" && !!PT.abTotals', timeout=20000)
-    got = p.evaluate('''() => ["Weighted Decline Sit-Ups", "Captain's Chair Leg Raises", "Russian Twists", "Crunches", "Cable Crunch", "Plank", "Side Plank", "Bench Press", "Back Extension"]
+    got = p.evaluate('''() => ["Decline Sit-Ups", "Captain's Chair Leg Raises", "Russian Twists", "Crunches", "Cable Crunch", "Plank", "Side Plank", "Bench Press", "Back Extension"]
         .filter(n => PT.abTotals.isAbs(n, { name: n, reps: "12" }))''')
-    c.eq(got, ["Weighted Decline Sit-Ups", "Captain's Chair Leg Raises", "Russian Twists", "Crunches", "Cable Crunch"], 'ab exercises done for reps; not planks, chest or lower back')
+    c.eq(got, ["Decline Sit-Ups", "Captain's Chair Leg Raises", "Russian Twists", "Crunches", "Cable Crunch"], 'ab exercises done for reps; not planks, chest or lower back')
 
     p.evaluate(CORE); p.wait_for_timeout(600)
     c.eq(p.evaluate('document.querySelectorAll(".pt-rc-btn").length'), 0, 'no counting button any more')
@@ -35,7 +35,7 @@ with page(w=360, h=780) as p:
     # ---- Guided mode
     p.evaluate('() => { const b = document.getElementById("pt-guided-open"); if (b) b.click(); }'); p.wait_for_timeout(600)
     g = p.evaluate('() => { const o = document.getElementById("pt-guided"), l = o && o.querySelector(".pt-abt"); return o && { title: o.querySelector(".pt-g-title").textContent, line: l ? l.innerText.replace(/\\s+/g, " ").trim() : null, below: !!(l && l.previousElementSibling && l.previousElementSibling.classList.contains("pt-g-sub")) }; }')
-    c.ok(g and g['title'] == 'Weighted Decline Sit-Ups' and g['line'] == 'Total: 202 of 200-300 reps · 4 of 5 sets', 'Guided mode shows the total at the top (%s)' % (g and g['line']))
+    c.ok(g and g['title'] == 'Decline Sit-Ups' and g['line'] == 'Total: 202 of 200-300 reps · 4 of 5 sets', 'Guided mode shows the total at the top (%s)' % (g and g['line']))
     c.ok(g and g['below'], 'under the sets line')
     p.evaluate('() => { const r = document.getElementById("pt-g-r"); r.value = "48"; r.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("pt-g-log").click(); }'); p.wait_for_timeout(800)
     t = p.evaluate('() => { const o = document.getElementById("pt-guided"); return [o.querySelector(".pt-g-title").textContent, (o.querySelector(".pt-abt") || {}).innerText]; }')

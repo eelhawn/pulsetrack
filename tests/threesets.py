@@ -19,7 +19,7 @@ BUILT = f'BUILTIN_PROGRAMS.find(x => x.id === "{ID}")'
 DAY = lambda dn, src=PROG: f'{src}.days.find(d => d.dayNumber === {dn})'
 EXID = lambda dn, slug: f'{ID}_d{dn}_{slug}'
 LOG = lambda dn, exid, s: f'{ID}_d{dn}_{exid}_s{s}'
-ABS = ['Weighted Decline Sit-Ups', "Captain's Chair Leg Raises", 'Russian Twists']
+ABS = ['Decline Sit-Ups', "Captain's Chair Leg Raises", 'Russian Twists']
 SETS = '(pr) => { const o = {}; pr.days.forEach(d => (d.exercises || []).forEach(e => { const k = String(e.sets); o[k] = (o[k] || 0) + 1; })); return o; }'
 
 with page() as p:
