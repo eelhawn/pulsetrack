@@ -2249,10 +2249,10 @@
               <!-- Dynamic Add / Remove Set Row Buttons -->
               <div class="flex items-center justify-end space-x-2 pt-2.5 border-t border-zinc-800/50 text-xs">
                 <div class="mr-auto flex flex-wrap items-center gap-1.5">
-                  <button class="btn-rest-ex px-2.5 py-1 bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 font-semibold rounded-lg tap-active" data-rest="${restSec}">⏱ ${PT.fmtRest(restSec)}</button>
+                  <button class="btn-rest-ex px-2.5 py-1 bg-zinc-800/70 text-zinc-300 font-semibold rounded-lg tap-active" data-rest="${restSec}">${PT.ico?PT.ico("timer"):""} ${PT.fmtRest(restSec)}</button>
                   ${showLogger && (this.lastPerf[exercise.name] || []).length ? `<button class="btn-copy-last px-2 py-1 bg-zinc-800/70 text-zinc-300 font-semibold rounded-lg tap-active" data-exindex="${exIndex}" title="Fill weights and reps from last time">↺ Last</button>` : ""}
-                  ${this.exNotes[exercise.name] ? "" : `<button class="btn-note-ex px-2 py-1 bg-zinc-800/70 text-zinc-300 font-semibold rounded-lg tap-active" data-exindex="${exIndex}" title="Add a note for this exercise">📝</button>`}
-                  ${/squat|bench press|deadlift/i.test(exercise.name) && exercise.type !== "tabata" ? `<button class="btn-warmup px-2 py-1 bg-amber-950/60 border border-amber-800/60 text-amber-300 font-semibold rounded-lg tap-active" data-exindex="${exIndex}">🔥 Warm-up</button>` : ''}
+                  ${this.exNotes[exercise.name] ? "" : `<button class="btn-note-ex px-2 py-1 bg-zinc-800/70 text-zinc-300 font-semibold rounded-lg tap-active" data-exindex="${exIndex}" title="Add a note for this exercise" aria-label="Add a note for this exercise">${PT.ico?PT.ico("note"):""}</button>`}
+                  ${/squat|bench press|deadlift/i.test(exercise.name) && exercise.type !== "tabata" ? `<button class="btn-warmup px-2 py-1 bg-zinc-800/70 text-zinc-300 font-semibold rounded-lg tap-active" data-exindex="${exIndex}">${PT.ico?PT.ico("flame"):""} Warm-up</button>` : ''}
                 </div>
                 <button class="btn-remove-set px-2 py-1 bg-zinc-800/70 hover:bg-zinc-800 text-zinc-400 hover:text-rose-400 rounded-lg tap-active" data-exindex="${exIndex}" aria-label="Remove set">
                   − Set

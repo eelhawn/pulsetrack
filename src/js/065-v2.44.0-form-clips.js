@@ -295,7 +295,7 @@
       const n = loaded ? forEx(ex.name).length : 0;
       const b = document.createElement("button"); b.type = "button"; b.className = "pt-fc-btn shrink-0 text-[11px] font-semibold tap-active px-1 py-0.5"; b.dataset.fcx = String(i);
       b.setAttribute("aria-label", n ? `Form clips for ${ex.name} (${n})` : `Film a form clip of ${ex.name}`); b.title = "Form clips";
-      b.innerHTML = `<span aria-hidden="true">🎥</span> Clips${n ? ` (${n})` : ""}`;
+      b.innerHTML = `${PT.ico?PT.ico("video"):""} Clips${n ? ` (${n})` : ""}`;
       anchor.insertAdjacentElement("afterend", b);
     });
     try { if (PT.bar) PT.bar.decorate(a); } catch (e) { }

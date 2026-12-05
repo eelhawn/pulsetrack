@@ -342,7 +342,7 @@
     let b = $("pt-voice-btn");
     const show = !!SRC() && mode(a) !== "off";
     if (!show) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "pt-voice-btn"; b.textContent = "🎤 Say a set"; b.setAttribute("aria-label", "Say a set out loud"); bar.appendChild(b); }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "pt-voice-btn"; b.innerHTML = (PT.ico ? PT.ico("mic") : "") + " Say a set"; b.setAttribute("aria-label", "Say a set out loud"); bar.appendChild(b); }
   }
   const oRW = proto.renderWorkoutView;
   proto.renderWorkoutView = function () { const r = oRW.apply(this, arguments); try { decorate(this); } catch (e) { console.error("PulseTrack voice", e); } return r; };

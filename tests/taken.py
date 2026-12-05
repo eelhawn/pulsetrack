@@ -36,7 +36,7 @@ with page() as p:
     c.ok(len(chips(p)) >= 5, 'the button shows on machines, cables and barbells (%d)' % len(chips(p)))
     c.eq(p.evaluate('() => document.querySelectorAll(".pt-taken").length'), p.evaluate(f'() => {DAY(1)}.exercises.filter(e => ["machine","cable","barbell","ezbar","smith"].includes(PT.equipKey(e.name))).length'), 'exactly on the gear exercises')
     c.eq(p.evaluate(f'() => document.querySelectorAll(".pt-taken").length < {DAY(1)}.exercises.length'), True, 'not on dumbbell or bodyweight ones (dips, dumbbell press)')
-    c.ok(all(x == '🔁 Taken?' for x in chips(p)), 'the label is short')
+    c.ok(all(x.strip() == 'Taken?' for x in chips(p)), 'the label is short')
     # history for the likely swap targets, so numbers can be filled in
     cands = p.evaluate(f'() => PT.taken.candidates({EX(1, "Lat Pulldown")}).map(s => s.name)')
     c.ok(len(cands) >= 3, 'there are ideas to swap in (%r)' % cands[:4])
@@ -64,7 +64,7 @@ with page() as p:
     c.ok(w0 in ('60', '65', '62.5'), 'the old 140 is gone and the new exercise has its own numbers (%r)' % w0)
     ch = chips(p)
     c.ok(any(x.startswith('↩ Lat Pulldown') for x in ch), 'the card offers a way back: %r' % ch[:3])
-    c.ok('🔁' in ch, 'and one for trying another')
+    c.ok('' in [x.strip() for x in ch], 'and one for trying another (an icon with no text)')
     # Undo
     p.evaluate('() => { const b = [...document.querySelectorAll("button")].find(x => x.textContent.trim() === "Undo"); if (b) b.click(); }')
     p.wait_for_timeout(300)

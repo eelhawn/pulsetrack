@@ -413,7 +413,7 @@
       if (ex.type === "tabata" || !isBarbell(ex.name) || (a.exKind && a.exKind(ex).cardio)) return;
       const anchor = card.querySelector(".pt-fc-btn") || card.querySelector(".btn-cues"); if (!anchor) return;
       const b = document.createElement("button"); b.type = "button"; b.className = "pt-bar-btn shrink-0 text-[11px] font-semibold tap-active px-1 py-0.5"; b.dataset.barx = String(i);
-      b.setAttribute("aria-label", `Track the bar path of ${ex.name}`); b.innerHTML = `<span aria-hidden="true">🎯</span> Bar path`;
+      b.setAttribute("aria-label", `Track the bar path of ${ex.name}`); b.innerHTML = `${PT.ico?PT.ico("path"):""} Bar path`;
       anchor.insertAdjacentElement("afterend", b);
     });
   }

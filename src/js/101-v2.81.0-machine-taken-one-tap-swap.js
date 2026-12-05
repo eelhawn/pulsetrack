@@ -119,10 +119,10 @@
       if (started(app, app.activeProgram, app.activeDay, ex)) return "";
       if (ex.takenOn && ex.origName) {
         return `<button type="button" class="pt-taken pt-taken-back tap-active" data-exindex="${i}" data-act="back" title="Go back to ${esc(ex.origName)}" aria-label="Go back to ${esc(ex.origName)}">↩ ${esc(shortName(ex.origName))}</button>`
-          + `<button type="button" class="pt-taken tap-active" data-exindex="${i}" data-act="taken" title="Try the next closest exercise" aria-label="Try another exercise">🔁</button>`;
+          + `<button type="button" class="pt-taken tap-active" data-exindex="${i}" data-act="taken" title="Try the next closest exercise" aria-label="Try another exercise">${PT.ico?PT.ico("swap"):""}</button>`;
       }
       if (!GEAR.has(PT.equipKey(ex.name)) || (PT.cardioKind && PT.cardioKind(ex.name, ex.reps, ex.type))) return "";
-      return `<button type="button" class="pt-taken tap-active" data-exindex="${i}" data-act="taken" title="Machine taken? Swap in the closest match for today" aria-label="Machine taken, swap in the closest match">🔁 Taken?</button>`;
+      return `<button type="button" class="pt-taken tap-active" data-exindex="${i}" data-act="taken" title="Machine taken? Swap in the closest match for today" aria-label="Machine taken, swap in the closest match">${PT.ico?PT.ico("swap"):""} Taken?</button>`;
     } catch (e) { return ""; }
   };
   document.addEventListener("click", e => {
@@ -172,7 +172,7 @@
 
   const css = document.createElement("style"); css.id = "pt-v281-css";
   css.textContent = `
-    .pt-taken { padding: .25rem .5rem; border-radius: .5rem; background: rgb(var(--z800) / .7); border: 1px solid rgb(var(--a500) / .45); color: rgb(var(--a400)); font-size: .75rem; font-weight: 700; line-height: 1rem; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pt-taken { padding: .25rem .5rem; border-radius: .5rem; background: rgb(var(--z800) / .7); border: 1px solid rgb(var(--z700)); color: rgb(var(--z300)); font-size: .75rem; font-weight: 700; line-height: 1rem; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pt-taken-back { border-color: rgb(var(--z700)); color: rgb(var(--z300)); }
   `;
   document.head.appendChild(css);

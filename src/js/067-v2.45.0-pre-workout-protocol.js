@@ -249,7 +249,7 @@
     const t = homeText(a), idle = !t && showIdleRow(a);
     if (!t && !idle) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "pt-home-fuel"; b.className = "tap-active"; b.dataset.fuOpen = "1"; }
-    const html = t ? `<span>🍌 ${esc(t[0])}</span><b>${esc(t[1])}</b>` : `<span>🍌 Pre-workout protocol</span><b>Start</b>`;
+    const html = t ? `<span>${PT.ico?PT.ico("bolt"):""} ${esc(t[0])}</span><b>${esc(t[1])}</b>` : `<span>${PT.ico?PT.ico("bolt"):""} Pre-workout protocol</span><b>Start</b>`;
     if (b.innerHTML !== html) b.innerHTML = html;
     b.classList.toggle("run", !!t);
     if (host.nextElementSibling !== b) host.insertAdjacentElement("afterend", b);

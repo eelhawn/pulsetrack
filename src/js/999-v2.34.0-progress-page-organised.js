@@ -76,7 +76,7 @@
     const note = s.querySelector("span"), stuck = note ? note.textContent.replace(/^\s*·\s*/, "").trim() : "";
     f.addEventListener("toggle", () => { const a = A(); if (a) a.__plOpen = f.open; });
     if (A() && A().__plOpen) f.open = true;
-    s.innerHTML = '<span class="pt-ico" aria-hidden="true">🧱</span><span class="pt-ttl"><span class="font-bold text-white">Plateau check</span><span class="pt-sub">' + (stuck ? stuck.charAt(0).toUpperCase() + stuck.slice(1) : "Lifts that have stopped climbing") + '</span></span><span class="pt-chev">›</span>';
+    s.innerHTML = '<span class="pt-ico" aria-hidden="true">'+(PT.ico?PT.ico("layers"):"")+'</span><span class="pt-ttl"><span class="font-bold text-white">Plateau check</span><span class="pt-sub">' + (stuck ? stuck.charAt(0).toUpperCase() + stuck.slice(1) : "Lifts that have stopped climbing") + '</span></span><span class="pt-chev">›</span>';
   }
 
   let inited = false;

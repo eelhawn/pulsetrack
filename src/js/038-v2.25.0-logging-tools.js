@@ -158,7 +158,7 @@
     if (!$("pt-wtools")) {
       const bar = document.createElement("div");
       bar.id = "pt-wtools";
-      bar.innerHTML = '<button type="button" id="pt-gym-btn" aria-pressed="false">🏋️ Gym mode</button>';
+      bar.innerHTML = '<button type="button" id="pt-gym-btn" aria-pressed="false">'+(PT.ico?PT.ico("dumbbell"):"")+' Gym mode</button>';
       list.parentElement.insertBefore(bar, list);
     }
     applyGym();
