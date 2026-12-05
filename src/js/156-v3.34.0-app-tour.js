@@ -119,7 +119,7 @@
     const g = $("pt-drawer-coach") || $("pt-drawer-guide") || $("pt-drawer-search"); if (!g) return;
     const b = g.cloneNode(true); b.id = "pt-drawer-tour";
     const ic = b.querySelector(".pt-dq-i"), lb = b.querySelector("span:last-child");
-    if (ic && lb && ic !== lb) { ic.textContent = "🧭"; lb.textContent = "App tour"; } else b.textContent = "🧭 App tour";
+    if (ic && lb && ic !== lb) { ic.innerHTML = PT.ico ? PT.ico("compass") : "🧭"; lb.textContent = "App tour"; } else b.textContent = "🧭 App tour";
     b.setAttribute("aria-label", "App tour: how to use PulseTrack");
     g.insertAdjacentElement("afterend", b);
   }

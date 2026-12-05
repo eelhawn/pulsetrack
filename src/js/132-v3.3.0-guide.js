@@ -422,7 +422,7 @@
     const s = $("pt-drawer-search"); if (!s) return;
     const b = s.cloneNode(true); b.id = "pt-drawer-guide";
     const ic = b.querySelector(".pt-dq-i"), lb = b.querySelector("span:last-child");
-    if (ic && lb && ic !== lb) { ic.textContent = "💬"; lb.textContent = "Guide"; } else b.textContent = "💬 Guide";
+    if (ic && lb && ic !== lb) { ic.innerHTML = PT.ico ? PT.ico("chat") : "💬"; lb.textContent = "Guide"; } else b.textContent = "💬 Guide";
     b.setAttribute("aria-label", "Guide: ask a question");
     s.insertAdjacentElement("afterend", b);
   }

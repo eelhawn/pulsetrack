@@ -426,7 +426,7 @@
     const g = $("pt-drawer-guide") || $("pt-drawer-search"); if (!g) return;
     const b = g.cloneNode(true); b.id = "pt-drawer-coach";
     const ic = b.querySelector(".pt-dq-i"), lb = b.querySelector("span:last-child");
-    if (ic && lb && ic !== lb) { ic.textContent = "🤖"; lb.textContent = "AI coach"; } else b.textContent = "🤖 AI coach";
+    if (ic && lb && ic !== lb) { ic.innerHTML = PT.ico ? PT.ico("sparkle") : "🤖"; lb.textContent = "AI coach"; } else b.textContent = "🤖 AI coach";
     b.setAttribute("aria-label", "AI coach: chat about anything");
     g.insertAdjacentElement("afterend", b);
   }

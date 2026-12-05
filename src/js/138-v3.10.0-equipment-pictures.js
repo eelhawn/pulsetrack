@@ -280,7 +280,9 @@
     if (has(/captain|vertical knee raise|knee raise station|\bvkr\b|roman chair (knee|leg)/i)) return ["captains_chair"];
     if (has(/\bghd\b|glute[- ]ham/i)) return ["hyper_bench"];
     if (has(/\b(front|back) lever\b/i)) return ["pullup_bar"];   // the gymnastics hold, not a machine
-    // 3.36.0: a decline press with a Smith bar, a cable or an EZ bar lies on a decline bench (it was drawn floating in the air)
+    // 3.39.0: a machine decline press shows the plate-loaded decline press machine (it showed no machine at all)
+  if (id === "decline_press" && kit === "machine") return ["plate_decline_press"];
+  // 3.36.0: a decline press with a Smith bar, a cable or an EZ bar lies on a decline bench (it was drawn floating in the air)
     if (id === "decline_press" && (kit === "smith" || kit === "cable" || has(/\bez\b/i))) return ["decline_bench"];
     if (has(/smith/i) || kit === "smith" || eq === "smith machine") return ["smith_machine"];
     if (has(/assist/i) && has(/pull|chin|dip/i) && !has(/band/i)) return ["assisted_pullup"];

@@ -54,13 +54,16 @@
     return null;
   }
 
+  // 3.39.0: line icons instead of the emoji on the Progress and History section headers
+  const ICONS = { "⚡": "bolt", "🔥": "flame", "🎯": "target", "🏆": "trophy", "🎬": "video", "📊": "chart", "🗓": "calendar", "📈": "trend", "🏅": "medal", "🤝": "people", "🏛": "trophy", "👨‍👩‍👦": "people" };
+
   /* Turn "⚡ Level 7" into an icon tile + title + one-line description. Safe to run twice. */
   function decorate(d) {
     const s = d.querySelector(":scope > summary"); if (!s || s.dataset.pt === "1") return; s.dataset.pt = "1";
     const title = s.firstElementChild; if (!title) return;
     const m = EMOJI.exec(title.textContent.trim());
     const ico = document.createElement("span"); ico.className = "pt-ico"; ico.setAttribute("aria-hidden", "true");
-    if (m && !title.children.length) { ico.textContent = m[0].trim(); title.textContent = title.textContent.trim().slice(m[0].length); } else if (m) return;
+    if (m && !title.children.length) { const k = m[0].replace(/\uFE0F/g, "").trim(); if (PT.ico && ICONS[k]) ico.innerHTML = PT.ico(ICONS[k]); else ico.textContent = m[0].trim(); title.textContent = title.textContent.trim().slice(m[0].length); } else if (m) return;
     const id = d.id.replace("pt-pg-", "");
     let sub = SUB[id] || "";
     if (id === "badges") { const n = d.querySelector(".pt-bhead .text-sm"); if (n) sub = n.textContent.replace(/\s+/g, " ").trim() + " earned"; }

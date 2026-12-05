@@ -38,10 +38,10 @@
   }
   function openMore() {
     const a = A(), K = PT.kit, el = K.sheet("pt-wkmore", 50);
-    const rows = [["pt-guided-open", "🎯", "Guided mode", ""], ["btn-share-day", "📤", "Share day", ""], ["btn-copy-day", "📑", "Copy day", ""], ["pt-steal-day", "🧩", "Steal this day…", ""], ["pt-clips-open", "🎥", "Form clips", ""], ["pt-fuel-open", "🍌", "Pre-workout protocol", ""], ["btn-skip-day", "⏭", "Skip day", ""], ["btn-reset-day-progress", "🧹", "Clear progress", "danger"]]
+    const rows = [["pt-guided-open", "target", "Guided mode", ""], ["btn-share-day", "share", "Share day", ""], ["btn-copy-day", "copy", "Copy day", ""], ["pt-steal-day", "puzzle", "Steal this day…", ""], ["pt-clips-open", "video", "Form clips", ""], ["pt-fuel-open", "bolt", "Pre-workout protocol", ""], ["btn-skip-day", "skip", "Skip day", ""], ["btn-reset-day-progress", "trash", "Clear progress", "danger"]]
       .filter(r => { const e = $(r[0]); return e && !e.classList.contains("hidden"); });
     const c = K.openSheet(el, `${K.head("Workout options", (a.activeDay && a.activeDay.title) || "")}
-      <div class="space-y-2">${rows.map(r => `<button type="button" class="pt-morerow ${r[3]}" data-real="${r[0]}"><span>${r[1]}</span><span>${r[2]}</span></button>`).join("")}</div>`);
+      <div class="space-y-2">${rows.map(r => `<button type="button" class="pt-morerow ${r[3]}" data-real="${r[0]}"><span>${PT.ico ? PT.ico(r[1]) : ""}</span><span>${r[2]}</span></button>`).join("")}</div>`);
     c.addEventListener("click", ev => {
       const b = ev.target.closest("[data-real]"); if (!b) return;
       K.closeSheet(el);
