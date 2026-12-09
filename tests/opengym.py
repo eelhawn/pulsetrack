@@ -60,7 +60,7 @@ for w in (390, 360):
         c.ok(p.evaluate('() => document.documentElement.scrollWidth <= innerWidth + 1'), '%dpx: no sideways scroll' % w)
         if w == 390: p.screenshot(path=SHOTS + 'opengym390.png')
         # search and pick one
-        p.fill('#ex-search-input', 'zercher'); p.wait_for_timeout(300)
+        p.fill('#ex-search-input', 'zercher'); p.wait_for_timeout(300); p.evaluate('() => { const b = document.querySelector("[data-pg=flat]"); if (b) b.click(); }'); p.wait_for_timeout(150)
         rows = p.evaluate('() => [...document.querySelectorAll("#ex-list-container button")].filter(b => b.querySelector("span span")).map(b => b.querySelector("span span").textContent.trim())')
         ogn = [n for n in rows if p.evaluate('(n) => !!(EXERCISE_DATABASE.find(e => e.name === n) || {}).og', n)]
         c.ok(len(ogn) >= 2, '%dpx: searching "zercher" finds openGym ones in the normal results (%d)' % (w, len(ogn)))
