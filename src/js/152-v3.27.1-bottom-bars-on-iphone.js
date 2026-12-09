@@ -36,7 +36,9 @@
     if (!vv || editing || !(innerH > 0)) return 0;
     if (Math.abs((vv.scale || 1) - 1) > 0.01) return 0;   // pinch-zoomed: leave it to the phone
     const d = Math.round((vv.offsetTop || 0) + (vv.height || 0) - innerH);
-    if (Math.abs(d) <= 1 || Math.abs(d) > innerH * 0.6) return 0;
+    // 3.41.1: judge "too big to be real" against the whole screen (the larger of the two heights). When innerHeight itself stays short by a
+    // keyboard's height (a friend's iPhone: 852 tall, innerHeight 524, gap 328) the old limit of 60% of innerHeight (314) threw the real gap away.
+    if (Math.abs(d) <= 1 || Math.abs(d) > Math.max(innerH, vv.height || 0) * 0.6) return 0;
     return d;
   }
   let applied = 0, pend = 0, raf = 0;

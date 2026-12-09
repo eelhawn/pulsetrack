@@ -68,6 +68,8 @@ with page(w=390, h=844) as p:
     c.eq(p.evaluate('() => PT.vvPin.shift'), 90, 'scrolling the page checks too (gap 90 px)')
     p.evaluate(SET, {'offsetTop': 0}); p.wait_for_timeout(100)
     c.eq(p.evaluate('() => PT.vvPin.drift({ offsetTop: 24, height: 820, scale: 1 }, 820, false)'), 24, 'the 24 px gap Apple\'s forum reports is fixed too')
+    c.eq(p.evaluate('() => PT.vvPin.drift({ offsetTop: 0, height: 852, scale: 1 }, 524, false)'), 328, 'innerHeight stuck a keyboard short (852 vs 524): the 328 px gap is fixed (it was thrown away as too big)')
+    c.eq(p.evaluate('() => PT.vvPin.drift({ offsetTop: 0, height: 852, scale: 1 }, 300, false)'), 0, 'a gap over 60% of the whole screen is still not real')
     c.eq(p.errors, [], 'no errors')
 
 sys.exit(c.done())
