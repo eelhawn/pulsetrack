@@ -1,12 +1,8 @@
 /* =====================================================================
- * PulseTrack 3.42.0: the exercise picker groups a broad search by movement.
- *   Type "bench" in Add Exercise, Swap or Add to Program and, instead of one long list, you get a few groups: Bench press (flat), Incline press,
- *   Decline press, Chest fly and so on, each with how many there are and which equipment they use. Tap a group, narrow it with the equipment
- *   chips (Barbell, Dumbbell, Smith machine, Cable...), and pick. The rows you pick from are the usual ones, so adding and swapping work as before.
- *   - Only when a search matches 10 or more exercises in 2 or more movements. A narrow search ("incline bench press") stays a plain list, and an
- *     empty search keeps the muscle chips.
- *   - "Show the full list" is always there.
- *   - A star marks the groups that have an exercise from your current program.
+ * PulseTrack 3.42.0 / 3.42.2: the exercise picker opens on movements.
+ *   Open Add Exercise, Swap or Add to Program and you see every movement (Bench press, Incline press, Squat, Curl...) under its muscle,
+ *   with how many there are and the equipment each comes in. Tap one, narrow it with the equipment chips (Barbell, Dumbbell, Smith, Cable...), pick.
+ *   As soon as you type, it is the normal list of exercises that match. A star marks a movement that has an exercise from your current program.
  * ===================================================================== */
 (function () {
   "use strict";
@@ -32,38 +28,50 @@
   const kitName = k => KIT[k] || (k ? k.replace(/^./, c => c.toUpperCase()) : "Other");
   const info = name => { let c = null; try { c = PT.figure && PT.figure.classify(name); } catch (e) { } return { id: (c && c.id) || "", kit: (c && c.kit) || "none" }; };
 
-  const st = { q: "", drill: null, kit: "", flat: "" };
+  const st = { q: "", drill: null, kit: "", cat: "All" };
+  // movements that belong with the one you searched for ("bench" brings flat, incline, decline and the chest-press machine together)
+  const RELATED = { bench_press: ["incline_press", "decline_press", "machine_chest_press"], incline_press: ["bench_press", "decline_press", "machine_chest_press"], decline_press: ["bench_press", "incline_press", "machine_chest_press"] };
+  const ORDER = ["bench_press", "incline_press", "decline_press", "machine_chest_press"];
   const mine = app => { const s = new Set(); try { ((app.activeProgram && app.activeProgram.days) || []).forEach(d => (d.exercises || []).forEach(e => s.add(e.name))); } catch (e) { } return s; };
   const matchesOf = (q, db) => (q ? db.filter(ex => PT.exMatch(ex, q)) : db).filter(ex => !PT.gymAllows || PT.gymAllows(ex.name));
 
   function groupsOf(app, q, db) {
-    const ms = matchesOf(q, db), by = new Map(), have = mine(app), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const ms = matchesOf(q, db), by = new Map(), have = mine(app);
     ms.forEach(ex => {
-      const i = info(ex.name), g = by.get(i.id) || { id: i.id, n: 0, kits: new Map(), star: 0 };
+      const i = info(ex.name), g = by.get(i.id) || { id: i.id, n: 0, kits: new Map(), star: 0, cats: new Map() };
       g.n++; g.kits.set(i.kit, (g.kits.get(i.kit) || 0) + 1); if (have.has(ex.name)) g.star++;
+      const c = ex.category || "Other"; g.cats.set(c, (g.cats.get(c) || 0) + 1);
       by.set(i.id, g);
     });
-    const list = [...by.values()].sort((a, b) => {
-      const sa = words.filter(w => label(a.id).toLowerCase().includes(w)).length, sb = words.filter(w => label(b.id).toLowerCase().includes(w)).length;
-      return sb - sa || b.n - a.n;
-    });
+    const list = [...by.values()].map(g => { g.cat = [...g.cats.entries()].sort((a, b) => b[1] - a[1])[0][0]; return g; });
     return { total: ms.length, groups: list };
   }
-  const wants = (app, q, db) => {
-    if (!q || q.length < 2 || st.flat === q) return null;
-    const r = groupsOf(app, q, db);
-    return r.total >= 10 && r.groups.length >= 2 ? r : null;
-  };
 
-  function viewGroups(app, q, r) {
-    const box = app.dom.exListContainer;
-    app.dom.exChips.innerHTML = `<button type="button" data-pg="flat" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border tap-active bg-zinc-950 border-zinc-800 text-zinc-300 whitespace-nowrap">Show the full list (${r.total})</button>`;
-    box.innerHTML = `<p class="text-[11px] text-zinc-400 px-1 pb-2">${r.total} exercises for "${esc(q)}" in ${r.groups.length} movements. Pick a movement, then the equipment.</p>` + r.groups.map(g => {
+  function viewGroups(app) {
+    const box = app.dom.exListContainer, db = (typeof EXERCISE_DATABASE !== "undefined" && Array.isArray(EXERCISE_DATABASE)) ? EXERCISE_DATABASE : [];
+    const r = groupsOf(app, "", db), cats = new Map();
+    if (app.dom.exSearchInput) app.dom.exSearchInput.placeholder = `Search ${db.length.toLocaleString()} exercises...`;
+    try { if (PT.og && PT.og.load && !(PT.og.list && PT.og.list().length) && !st.loading) { st.loading = true; PT.og.load().then(() => { st.loading = false; const m = app.dom.modalExSelector; if (m && !m.classList.contains("hidden") && !app.dom.exSearchInput.value.trim()) app.renderExerciseList(""); }, () => { st.loading = false; }); } } catch (e) { }
+    r.groups.forEach(g => { const a = cats.get(g.cat) || []; a.push(g); cats.set(g.cat, a); });
+    const PRI = ["Chest", "Back", "Shoulders", "Biceps", "Triceps", "Arms", "Legs", "Glutes", "Core", "Abs"], pr = c => { const i = PRI.indexOf(c); return i < 0 ? 99 : i; };
+    const order = [...cats.keys()].sort((a, b) => pr(a) - pr(b) || cats.get(b).reduce((t, g) => t + g.n, 0) - cats.get(a).reduce((t, g) => t + g.n, 0));
+    if (st.cat !== "All" && !cats.has(st.cat)) st.cat = "All";
+    const chip = (attrs, text, on) => `<button type="button" ${attrs} class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border tap-active whitespace-nowrap ${on ? "bg-emerald-500 border-emerald-500 text-zinc-950" : "bg-zinc-950 border-zinc-800 text-zinc-300"}">${text}</button>`;
+    app.dom.exChips.innerHTML = chip('data-pg="cat" data-cat="All"', "All", st.cat === "All") + order.map(c => chip(`data-pg="cat" data-cat="${esc(c)}"`, esc(c), st.cat === c)).join("");
+    const row = g => {
       const kits = [...g.kits.entries()].sort((a, b) => b[1] - a[1]).map(k => kitName(k[0])).slice(0, 4).join(" · ");
       return `<button type="button" data-pg="open" data-id="${esc(g.id)}" class="w-full text-left bg-zinc-900 border border-zinc-800 rounded-xl p-3 mb-2 flex items-center justify-between tap-active">
         <span class="min-w-0"><span class="block text-sm font-bold text-white truncate">${g.star ? "★ " : ""}${esc(label(g.id))}</span><span class="block text-[10px] text-zinc-500 mt-0.5 truncate">${esc(kits)}${g.star ? " · you do " + g.star + " of these" : ""}</span></span>
         <span class="text-xs font-bold text-zinc-300 shrink-0 pl-3">${g.n} ›</span></button>`;
-    }).join("");
+    };
+    box.innerHTML = "";
+    if (app.exerciseModalTarget && app.exerciseModalTarget.action === "swap" && app.exCurrent && typeof app.swapSuggestionsSection === "function") {
+      try { const sec = app.swapSuggestionsSection(app.exCurrent, (name, b) => app.handleExerciseSelection(name, b)); if (sec) box.appendChild(sec); } catch (e) { }
+    }
+    const wrap = document.createElement("div"); wrap.className = "px-1";
+    wrap.innerHTML = order.filter(c => st.cat === "All" || st.cat === c).map(c =>
+      `<p class="text-[11px] font-bold uppercase tracking-wide text-zinc-400 pt-3 pb-2">${esc(c)}</p>` + cats.get(c).sort((a, b) => b.n - a.n).map(row).join("")).join("");
+    box.appendChild(wrap);
     box.scrollTop = 0;
   }
 
@@ -74,20 +82,21 @@
     try { orig.apply(app, args); } finally { PT.gymAllows = prev; }
     // the chips: back, then the equipment this movement comes in
     const db = (typeof EXERCISE_DATABASE !== "undefined" && Array.isArray(EXERCISE_DATABASE)) ? EXERCISE_DATABASE : [];
-    const inG = matchesOf(q, db).filter(ex => info(ex.name).id === gid), kits = new Map();
+    const inG = matchesOf("", db).filter(ex => info(ex.name).id === gid), kits = new Map();
     inG.forEach(ex => { const k = info(ex.name).kit; kits.set(k, (kits.get(k) || 0) + 1); });
     const chip = (attrs, text, on) => `<button type="button" ${attrs} class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border tap-active whitespace-nowrap ${on ? "bg-emerald-500 border-emerald-500 text-zinc-950" : "bg-zinc-950 border-zinc-800 text-zinc-300"}">${text}</button>`;
     app.dom.exChips.innerHTML = chip('data-pg="back"', "‹ " + esc(label(gid)), false) + chip('data-pg="kit" data-kit=""', "All " + inG.length, !st.kit)
       + [...kits.entries()].sort((a, b) => b[1] - a[1]).map(k => chip(`data-pg="kit" data-kit="${esc(k[0])}"`, esc(kitName(k[0])) + " " + k[1], st.kit === k[0])).join("");
   }
 
+  const oOpen = proto.openExerciseSelector;
+  if (oOpen) proto.openExerciseSelector = function () { st.q = ""; st.drill = null; st.kit = ""; st.cat = "All"; const r = oOpen.apply(this, arguments); if (this.exerciseModalTarget && this.exerciseModalTarget.action === "swap" && this.exCat && this.exCat !== "All") { st.cat = this.exCat; this.renderExerciseList(""); } return r; };
   proto.renderExerciseList = function (query) {
-    const q = (query || "").trim(), db = (typeof EXERCISE_DATABASE !== "undefined" && Array.isArray(EXERCISE_DATABASE)) ? EXERCISE_DATABASE : [];
-    if (q !== st.q) { st.q = q; st.drill = null; st.kit = ""; st.flat = ""; }
-    if (st.drill) { viewDrill(this, q, arguments); return; }
-    const r = wants(this, q, db);
-    if (!r) return orig.apply(this, arguments);
-    viewGroups(this, q, r);
+    const q = (query || "").trim();
+    if (q) { st.drill = null; st.kit = ""; st.q = q; return orig.apply(this, arguments); }   // typing: the normal list of what matches
+    st.q = "";
+    if (st.drill) { viewDrill(this, "", arguments); return; }
+    viewGroups(this);
   };
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest("[data-pg]"); if (!b) return;
@@ -97,7 +106,7 @@
     if (act === "open") { st.drill = b.dataset.id; st.kit = ""; }
     else if (act === "back") { st.drill = null; st.kit = ""; }
     else if (act === "kit") st.kit = b.dataset.kit || "";
-    else if (act === "flat") { st.flat = st.q; st.drill = null; }
+    else if (act === "cat") st.cat = b.dataset.cat || "All";
     a.renderExerciseList(a.dom.exSearchInput.value);
   }, true);
   PT.pickerGroups = { state: st, label, groupsOf };

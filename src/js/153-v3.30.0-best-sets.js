@@ -23,16 +23,17 @@
     (a.sessions || []).forEach(s => {
       let b = null;
       (s.ex || []).forEach(e => {
-        if (!e || e.name !== name) return;
-        (e.sets || []).forEach(st => { if (!st || st.t === "W") return; const v = a.setE1rm(name, st, s.date); if (v > 0 && better(v, st, b)) b = { v, st, date: s.date, ts: s.ts || 0 }; });
+        if (!e || !(e.name === name || (PT.sameEx && PT.sameEx(e.name, name)))) return;
+        (e.sets || []).forEach(st => { if (!st || st.t === "W") return; const v = a.setE1rm(e.name, st, s.date); if (v > 0 && better(v, st, b)) b = { v, st, date: s.date, ts: s.ts || 0 }; });
       });
       if (b) out.push(b);
     });
-    if (typeof ex !== "string" && a.activeProgram && a.activeDay && (a.activeDay.exercises || []).indexOf(ex) >= 0) {
+    if (typeof ex !== "string" && a.activeProgram && a.activeDay) {
       let b = null;
-      for (let i = 0; i < (ex.sets || 0); i++) {
+      for (let i = 0; i < Math.max(ex.sets || 0, 30); i++) {
         const e = a.logs[a.getLogKey(a.activeProgram.id, a.activeDay.dayNumber, ex.id, i)];
-        if (!e || !e.completed || e.tag === "W") continue;
+        if (!e) { if (i >= (ex.sets || 0)) break; continue; }
+        if (!e.completed || e.tag === "W") continue;
         const st = a.entryToSet(ex, e), v = a.setE1rm(name, st, PT.ds());
         if (v > 0 && better(v, st, b)) b = { v, st, date: PT.ds(), ts: Date.now(), today: true };
       }
