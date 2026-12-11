@@ -2,7 +2,7 @@
  * PulseTrack 3.42.0 / 3.42.2: the exercise picker opens on movements.
  *   Open Add Exercise, Swap or Add to Program and you see every movement (Bench press, Incline press, Squat, Curl...) under its muscle,
  *   with how many there are and the equipment each comes in. Tap one, narrow it with the equipment chips (Barbell, Dumbbell, Smith, Cable...), pick.
- *   As soon as you type, it is the normal list of exercises that match. A star marks a movement that has an exercise from your current program.
+ *   A "Your recent" row on top gives the last 8 exercises you did, one tap each. As soon as you type, it is the normal list of exercises that match. A star marks a movement that has an exercise from your current program.
  * ===================================================================== */
 (function () {
   "use strict";
@@ -47,6 +47,15 @@
     return { total: ms.length, groups: list };
   }
 
+  /** the exercises you did most recently (up to 8), for one-tap adding */
+  function recent(app) {
+    const seen = new Set(), out = [];
+    (app.sessions || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).forEach(s => (s.ex || []).forEach(e => {
+      if (out.length >= 8 || !e || !e.name || seen.has(e.name)) return; seen.add(e.name);
+      if (!PT.gymAllows || PT.gymAllows(e.name)) out.push(e.name);
+    }));
+    return out;
+  }
   function viewGroups(app) {
     const box = app.dom.exListContainer, db = (typeof EXERCISE_DATABASE !== "undefined" && Array.isArray(EXERCISE_DATABASE)) ? EXERCISE_DATABASE : [];
     const r = groupsOf(app, "", db), cats = new Map();
@@ -69,7 +78,8 @@
       try { const sec = app.swapSuggestionsSection(app.exCurrent, (name, b) => app.handleExerciseSelection(name, b)); if (sec) box.appendChild(sec); } catch (e) { }
     }
     const wrap = document.createElement("div"); wrap.className = "px-1";
-    wrap.innerHTML = order.filter(c => st.cat === "All" || st.cat === c).map(c =>
+    const rec = st.cat === "All" ? recent(app) : [];
+    wrap.innerHTML = (rec.length ? `<p class="text-[11px] font-bold uppercase tracking-wide text-zinc-400 pt-1 pb-2">Your recent</p><div class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">${rec.map(n => `<button type="button" data-pg="recent" data-name="${esc(n)}" class="shrink-0 max-w-[11rem] truncate px-3 py-2 rounded-xl text-xs font-bold bg-zinc-900 border border-zinc-800 text-zinc-100 tap-active">${esc(n)}</button>`).join("")}</div>` : "") + order.filter(c => st.cat === "All" || st.cat === c).map(c =>
       `<p class="text-[11px] font-bold uppercase tracking-wide text-zinc-400 pt-3 pb-2">${esc(c)}</p>` + cats.get(c).sort((a, b) => b.n - a.n).map(row).join("")).join("");
     box.appendChild(wrap);
     box.scrollTop = 0;
@@ -103,6 +113,7 @@
     const a = window.app; if (!a || !a.dom || !a.dom.exSearchInput) return;
     e.stopPropagation(); e.preventDefault();
     const act = b.dataset.pg;
+    if (act === "recent") { a.handleExerciseSelection(b.dataset.name, b); return; }
     if (act === "open") { st.drill = b.dataset.id; st.kit = ""; }
     else if (act === "back") { st.drill = null; st.kit = ""; }
     else if (act === "kit") st.kit = b.dataset.kit || "";

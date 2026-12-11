@@ -7,6 +7,7 @@ c = Checks('bigcal')
 for w in (390, 360):
     with page(w=w, h=800) as p:
         p.wait_for_function('() => !!PT.bigCal', timeout=40000)
+        p.evaluate('() => app.selectProgram(app.data.programs.find(x => x.id === "frank_zane_upper_lower_4day"), null, true)')
         p.evaluate('''() => { const t = new Date(), f = n => PT.ds(new Date(t.getFullYear(), t.getMonth(), n));
           app.sessions = [{ id: "a", date: f(1), ts: 1, dtitle: "Chest", sets: 10, vol: 5000, ex: [] }, { id: "b", date: f(2), ts: 2, dtitle: "Legs", sets: 12, vol: 7000, ex: [] }, { id: "c", date: f(2), ts: 3, dtitle: "Cardio", sets: 0, vol: 0, ex: [] }];
           app.history = {}; app.sessions.forEach(s => app.history[s.date] = 1); app.showView("home"); }''')
@@ -24,10 +25,27 @@ for w in (390, 360):
         c.ok(p.inner_text('#pt-bigcal h2') != lab, '%dpx: the arrow changes the month' % w)
         p.click('[data-bc=today]'); p.wait_for_timeout(150)
         c.eq(p.inner_text('#pt-bigcal h2'), lab, '%dpx: Today comes back' % w)
-        p.locator('#pt-bigcal .pt-bc-d.on').first.click(); p.wait_for_timeout(400)
-        c.ok(p.evaluate('() => document.getElementById("pt-bigcal").classList.contains("hidden") && !document.getElementById("view-history").classList.contains("hidden")'), '%dpx: tapping a trained day opens it in History' % w)
+        p.locator('#pt-bigcal .pt-bc-d.on').first.click(); p.wait_for_timeout(300)
+        c.ok('Chest' in p.inner_text('.pt-bc-sheet'), '%dpx: tapping a trained day shows a sheet with that day' % w)
+        p.click('[data-bc=hist]'); p.wait_for_timeout(400)
+        c.ok(p.evaluate('() => document.getElementById("pt-bigcal").classList.contains("hidden") && !document.getElementById("view-history").classList.contains("hidden")'), '%dpx: and Open in History goes there' % w)
         p.evaluate('() => { app.showView("home"); }'); p.wait_for_timeout(300)
         p.click('#pt-week-cal'); p.wait_for_timeout(200); p.click('[data-bc=close]')
         c.ok(p.evaluate('() => document.getElementById("pt-bigcal").classList.contains("hidden")'), '%dpx: the X closes it' % w)
+        p.click('#pt-week-cal'); p.wait_for_timeout(200)
+        c.ok(p.locator('#pt-bigcal .pt-bc-d.plan').count() >= 1, '%dpx: days still to come show the plan (%d)' % (w, p.locator('#pt-bigcal .pt-bc-d.plan').count())) if p.evaluate('() => { const t = new Date(); return t.getDate() < 25; }') else None
+        # work day: mark a day to come, the plan skips it
+        pl0 = p.evaluate('() => [...document.querySelectorAll("#pt-bigcal .pt-bc-d.plan")].map(b => b.dataset.ds)')
+        if pl0:
+            first = pl0[0]; title0 = p.evaluate('(d) => document.querySelector(`[data-ds="${d}"] span`).innerText', first)
+            p.locator('#pt-bigcal [data-ds="%s"]' % first).click(); p.wait_for_timeout(200)
+            p.click('[data-bc=off]'); p.wait_for_timeout(250)
+            c.ok(p.evaluate('(d) => document.querySelector(`#pt-bigcal [data-ds="${d}"]`).classList.contains("off")', first), '%dpx: a day marked as work shows as Work' % w)
+            pl1 = p.evaluate('() => [...document.querySelectorAll("#pt-bigcal .pt-bc-d.plan")].map(b => b.dataset.ds)')
+            c.ok(first not in pl1 and p.evaluate('(d) => document.querySelector(`#pt-bigcal [data-ds="${d}"] span`).innerText', pl1[0]) == title0, '%dpx: the plan skips it and moves the next workout forward' % w)
+            p.locator('#pt-bigcal [data-ds="%s"]' % first).click(); p.wait_for_timeout(200); p.click('[data-bc=off]'); p.wait_for_timeout(250)
+            c.ok(not p.evaluate('(d) => document.querySelector(`#pt-bigcal [data-ds="${d}"]`).classList.contains("off")', first), '%dpx: Remove work day puts it back' % w)
+        p.click('[data-bc=badges]'); p.wait_for_timeout(200)
+        c.ok(p.evaluate('() => document.getElementById("pt-bigcal").classList.contains("hidden") && !document.getElementById("view-progress").classList.contains("hidden") && app._progTab === "badges"'), '%dpx: the Badges button jumps to your badges' % w)
         c.eq(p.errors, [], '%dpx: no errors' % w)
 c.done()
