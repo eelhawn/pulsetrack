@@ -51,7 +51,7 @@ for mode in ('dark', 'light'):
             t = p.evaluate('() => { const e = document.getElementById("home-program-title"); const lh = parseFloat(getComputedStyle(e).lineHeight) || 24; return { nb: !e.textContent.includes(" & "), lines: Math.round(e.getBoundingClientRect().height / lh) }; }')
             c.ok(t['nb'], f'{tag}: an "&" in the program name stays with its words (no plain " & " to break at)')
             c.ok(t['lines'] <= 2, f'{tag}: the program name is at most 2 lines ({t["lines"]})')
-            c.ok('Saved only on this phone' in p.evaluate('() => document.body.innerText'), f'{tag}: the backup reminder is the short one')
+            c.ok('Back up' in p.evaluate('() => document.body.innerText') and p.evaluate('() => !!document.querySelector(".pt-slim-banner")'), f'{tag}: the backup reminder is the short one')
             c.eq(p.evaluate('() => document.documentElement.scrollWidth <= window.innerWidth'), True, f'{tag}: Home does not scroll sideways')
             # ------------------------------------------------ the workout screen
             p.evaluate(OPEN_DAY); p.wait_for_timeout(400)
@@ -66,6 +66,7 @@ for mode in ('dark', 'light'):
             c.ok(dc['cls'], f'{tag}: the day card is the compact one')
             c.eq([dc['main'], dc['sub']], ['Day 1: Chest & Back', 'Antagonist Power & Volume'], f'{tag}: the day card has the name and the bracket part under it')
             c.ok(dc['h'] <= 90, f'{tag}: the day card is short ({dc["h"]}px)')
+            p.evaluate('() => document.querySelectorAll("#view-workout .pt-xcard").forEach(e => e.classList.add("pt-more-open"))'); p.wait_for_timeout(100)
             ex = p.evaluate('''() => { const card = document.querySelector('[data-ex-card="0"]'), rest = card.querySelector(".btn-rest-edit"), taken = card.querySelector(".pt-taken"), add = card.querySelector(".btn-add-set"), tm = card.querySelector(".btn-rest-ex");
               return { chipThere: !!taken, sameRow: !!taken && taken.parentElement === rest.parentElement, inFooter: !!taken && !!add && add.parentElement.contains(taken), taken: taken && taken.getBoundingClientRect().top, rest: rest.getBoundingClientRect().top,
                 addTop: add.getBoundingClientRect().top, tmTop: tm.getBoundingClientRect().top, rowH: [...card.querySelectorAll(".set-row")].map(r => Math.round(r.getBoundingClientRect().height)) }; }''')

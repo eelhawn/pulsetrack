@@ -18,26 +18,29 @@
   let el = null;
 
   function byDate(a) { const m = {}; (a.sessions || []).forEach(s => { if (s && s.date) (m[s.date] = m[s.date] || []).push(s); }); return m; }
+  let actFn = null;
   function ensure() {
     if (el) return el;
     el = document.createElement("div"); el.id = "pt-bigcal"; el.className = "hidden"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Workout calendar");
     document.body.appendChild(el);
-    el.addEventListener("click", e => {
-      const b = e.target.closest("[data-bc]"); if (!b) return; const a = window.app, k = b.dataset.bc;
+    el.addEventListener("click", e => { const b = e.target.closest("[data-bc]"); if (b) act(b); });
+    actFn = act;
+    function act(b) {
+      const a = window.app, k = b.dataset.bc;
       if (k === "close") close();
       else if (k === "prev") step(-1);
       else if (k === "next") step(1);
       else if (k === "today") { const t = new Date(); st.y = t.getFullYear(); st.m = t.getMonth(); draw(); }
       else if (k === "day") sheet(b.dataset.ds);
       else if (k === "off") {
-        const ds = b.dataset.ds, was = !!offOf(a)[ds]; setOff(a, ds, !was);
-        const sh = el.querySelector(".pt-bc-sheet"); if (sh) sh.remove(); draw();
-        if (!was && ds === PT.ds() && a.activeProgram && a.activeDay && a.canSkipDay && a.canSkipDay(a.activeProgram, a.activeDay)) { close(); a.skipDay(a.activeProgram, a.activeDay); }
+        const ds = b.dataset.ds, kind = b.dataset.kind || "";
+        setOff(a, ds, kind); closeSheet(); if (!el.classList.contains("hidden")) draw(); try { a.renderHomeView(); } catch (x) { }
+        if (kind === "work" && ds === PT.ds() && a.activeProgram && a.activeDay && a.canSkipDay && a.canSkipDay(a.activeProgram, a.activeDay)) { close(); a.skipDay(a.activeProgram, a.activeDay); }
       }
-      else if (k === "sheetx") { const sh = el.querySelector(".pt-bc-sheet"); if (sh) sh.remove(); }
+      else if (k === "sheetx") closeSheet();
       else if (k === "hist") { const ds = b.dataset.ds; close(); a.openHistoryForDate(ds); }
       else if (k === "badges") { close(); a._progTab = "badges"; a.showView("progress"); }
-    });
+    }
     let x0 = null;
     el.addEventListener("touchstart", e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
     el.addEventListener("touchend", e => { if (x0 == null) return; const dx = (e.changedTouches[0] || {}).clientX - x0; x0 = null; if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1); }, { passive: true });
@@ -45,39 +48,53 @@
     return el;
   }
   /** the days still to come, from the active program and the weekdays chosen for "Add to my calendar" (an estimate, not a promise) */
-  const offOf = a => (a.settings && a.settings.offDays) || {};
-  function setOff(a, ds, on) {
-    a.settings.offDays = Object.assign({}, offOf(a)); if (on) a.settings.offDays[ds] = "Work"; else delete a.settings.offDays[ds];
+  /** days off live in the streak rules' list (Settings.timeOff: sick, trip and, since 3.45.0, work), so they protect the streak too */
+  const offList = a => (Array.isArray(a.settings.timeOff) ? a.settings.timeOff : []);
+  const offOn = (a, ds) => offList(a).find(o => o && o.from <= ds && ds <= o.to) || null;
+  const KIND = { sick: ["🤒", "Sick"], trip: ["🏝", "Trip"], work: ["💼", "Work"] };
+  function setOff(a, ds, kind) {
+    const keep = offList(a).filter(o => !(o && o.from === ds && o.to === ds));
+    a.settings.timeOff = kind ? keep.concat([{ id: PT.uid(), kind, from: ds, to: ds }]) : keep;
     try { WorkoutStorage.saveSettings(a.settings); } catch (e) { }
+  }
+  /** 3.44.0 kept work days in settings.offDays; move them to the streak list once */
+  function migrate(a) {
+    const old = a && a.settings && a.settings.offDays; if (!old || typeof old !== "object") return;
+    Object.keys(old).forEach(ds => { if (!offOn(a, ds)) a.settings.timeOff = offList(a).concat([{ id: PT.uid(), kind: "work", from: ds, to: ds }]); });
+    delete a.settings.offDays; try { WorkoutStorage.saveSettings(a.settings); } catch (e) { }
   }
   function planned(a) {
     const out = {}; try {
       const C = PT.calendar, prog = a.activeProgram; if (!C || !prog) return out;
       const o = Object.assign({}, C.defaults(prog)); o.weeks = Math.max(+o.weeks || 1, 12);
       const pl = C.plan(prog, o), evs = pl.evs || [], idx = a.activeDay ? evs.findIndex(e => e.day && e.day.dayNumber === a.activeDay.dayNumber) : -1, nowDs = PT.ds();
-      const off = offOf(a); let j = 0;
-      evs.forEach(e => { const ds = PT.ds(e.date); if (ds < nowDs || out[ds] || off[ds]) return; const t = evs[(j++ + Math.max(0, idx)) % evs.length]; out[ds] = { title: t.title || (t.day && t.day.title) || "Workout", week: t.week }; });
+      let j = 0;
+      evs.forEach(e => { const ds = PT.ds(e.date); if (ds < nowDs || out[ds] || offOn(a, ds)) return; const t = evs[(j++ + Math.max(0, idx)) % evs.length]; out[ds] = { title: t.title || (t.day && t.day.title) || "Workout", week: t.week }; });
     } catch (e) { }
     return out;
   }
   function sheet(ds) {
-    const a = window.app, ss = byDate(a)[ds] || [], pl = planned(a)[ds], d = PT.fromDs(ds);
+    const a = window.app, ss = byDate(a)[ds] || [], pl = planned(a)[ds], d = PT.fromDs(ds); migrate(a);
     const nice = d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }), u = a.unit ? a.unit() : "";
     const top = e => { let b = null; (e.sets || []).forEach(s => { if (s.t === "W") return; const w = parseFloat(s.w) || 0, r = parseFloat(s.r) || 0; if (!b || w > b[0] || (w === b[0] && r > b[1])) b = [w, r]; }); return b ? (b[0] ? b[0] + "×" + b[1] : b[1] + " reps") : ""; };
     const body = ss.length ? ss.map(s => `<div class="pt-bc-s"><h4>${esc(s.dtitle || "Workout")}</h4><p>${esc(s.ptitle || "")}${s.sets ? " · " + s.sets + " sets" : ""}${s.vol ? " · " + (s.vol >= 1000 ? (Math.round(s.vol / 100) / 10) + "k" : s.vol) + " " + esc(s.unit || u) : ""}${s.dur ? " · " + Math.round(s.dur / 60) + " min" : ""}${(s.prs || []).length ? " · " + s.prs.length + " PR" + (s.prs.length > 1 ? "s" : "") : ""}</p>
         <ul>${(s.ex || []).slice(0, 8).map(e => `<li><span>${esc(e.name)}</span><b>${esc(top(e))}</b></li>`).join("")}${(s.ex || []).length > 8 ? `<li><span>+${s.ex.length - 8} more</span></li>` : ""}</ul></div>`).join("")
       : pl ? `<div class="pt-bc-s"><h4>${esc(pl.title)}</h4><p>Planned${pl.week ? " · week " + pl.week : ""}. Based on your program and the weekdays in Add to my calendar.</p></div>` : `<div class="pt-bc-s"><p>Sets were logged this day, but no finished workout was saved.</p></div>`;
-    let sh = el.querySelector(".pt-bc-sheet"); if (sh) sh.remove();
-    sh = document.createElement("div"); sh.className = "pt-bc-sheet";
-    sh.innerHTML = `<div class="pt-bc-card" role="dialog" aria-label="${esc(nice)}"><div class="pt-bc-ch"><h3>${esc(nice)}</h3><button type="button" data-bc="sheetx" aria-label="Close">✕</button></div>${body}${ss.length ? `<button type="button" data-bc="hist" data-ds="${ds}" class="pt-bc-go">Open in History</button>` : `<button type="button" data-bc="off" data-ds="${ds}" class="pt-bc-go off">${offOf(a)[ds] ? "Remove work day" : "Mark as work day"}</button><p class="pt-bc-hint">${offOf(a)[ds] ? "" : ds === PT.ds() ? "Today's workout is skipped and Up next moves on. Nothing is added to History." : "The plan skips this day and moves the next workouts forward."}</p>`}</div>`;
-    el.appendChild(sh);
+    let sh = $("pt-daysheet"); if (sh) sh.remove();
+    sh = document.createElement("div"); sh.id = "pt-daysheet"; sh.className = "pt-bc-sheet";
+    const cur = offOn(a, ds), none = !ss.length;
+    const offUi = !none ? "" : cur ? `<button type="button" data-bc="off" data-ds="${ds}" data-kind="" class="pt-bc-go off">Remove ${esc((KIND[cur.kind] || KIND.trip)[1].toLowerCase())} day</button>`
+      : `<div class="pt-bc-kinds">${["work", "sick", "trip"].map(k => `<button type="button" data-bc="off" data-ds="${ds}" data-kind="${k}" class="pt-bc-go off">${KIND[k][0]} ${KIND[k][1]} day</button>`).join("")}</div><p class="pt-bc-hint">${ds === PT.ds() ? "Today's workout is skipped and Up next moves on. " : "The plan skips this day. "}Your streak is safe and nothing is added to History.</p>`;
+    sh.innerHTML = `<div class="pt-bc-card" role="dialog" aria-label="${esc(nice)}"><div class="pt-bc-ch"><h3>${esc(nice)}${cur ? " · " + esc(KIND[cur.kind] ? KIND[cur.kind][1] : "Day off") : ""}</h3><button type="button" data-bc="sheetx" aria-label="Close">✕</button></div>${body}${ss.length ? `<button type="button" data-bc="hist" data-ds="${ds}" class="pt-bc-go">Open in History</button>` : ""}${offUi}</div>`;
+    document.body.appendChild(sh);
   }
+  PT.dayOff = { sheet: ds => sheet(ds), set: setOff };
   function step(n) { let m = st.m + n, y = st.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } st.m = m; st.y = y; draw(); }
   function draw() {
     const a = window.app; if (!a || !el) return;
     const by = byDate(a), first = new Date(st.y, st.m, 1).getDay(), days = new Date(st.y, st.m + 1, 0).getDate(), t = new Date();
     const isNow = t.getFullYear() === st.y && t.getMonth() === st.m;
-    const plan = planned(a);
+    migrate(a); const plan = planned(a);
     let cells = "", active = 0, workouts = 0, sets = 0, vol = 0;
     for (let i = 0; i < first; i++) cells += `<div></div>`;
     for (let d = 1; d <= days; d++) {
@@ -86,7 +103,7 @@
       if (ss.length) { active++; workouts += ss.length; ss.forEach(s => { sets += s.sets || 0; vol += s.vol || 0; }); } else if (logged) active++;
       const name = ss.length ? String(ss[0].dtitle || ss[0].ptitle || "Workout") : "";
       if (ss.length) cells += `<button type="button" data-bc="day" data-ds="${ds}" class="pt-bc-d on${today ? " today" : ""}" aria-label="${esc(MONTHS[st.m] + " " + d + ": " + ss.map(s => s.dtitle || "Workout").join(", "))}"><b>${d}</b><span>${esc(name)}</span>${ss.length > 1 ? `<i>+${ss.length - 1}</i>` : ""}</button>`;
-      else if (!logged && offOf(a)[ds]) cells += `<button type="button" data-bc="day" data-ds="${ds}" class="pt-bc-d off${today ? " today" : ""}" aria-label="${esc(MONTHS[st.m] + " " + d + ": work day")}"><b>${d}</b><span>${esc(offOf(a)[ds])}</span></button>`;
+      else if (!logged && offOn(a, ds)) { const k = KIND[offOn(a, ds).kind] || KIND.trip; cells += `<button type="button" data-bc="day" data-ds="${ds}" class="pt-bc-d off${today ? " today" : ""}" aria-label="${esc(MONTHS[st.m] + " " + d + ": " + k[1].toLowerCase() + " day")}"><b>${d}</b><span>${k[0]} ${k[1]}</span></button>`; }
       else if (!logged && plan[ds]) cells += `<button type="button" data-bc="day" data-ds="${ds}" class="pt-bc-d plan${today ? " today" : ""}" aria-label="${esc(MONTHS[st.m] + " " + d + ": planned " + plan[ds].title)}"><b>${d}</b><span>${esc(plan[ds].title)}</span></button>`;
       else cells += `<div class="pt-bc-d${logged ? " on soft" : ""}${today ? " today" : ""}"><b>${d}</b></div>`;
     }
@@ -106,7 +123,18 @@
     el.classList.remove("hidden"); document.documentElement.classList.add("pt-bc-open");
     const x = el.querySelector(".pt-bc-x"); if (x) x.focus();
   }
-  function close() { if (el) el.classList.add("hidden"); document.documentElement.classList.remove("pt-bc-open"); }
+  function closeSheet() { const sh = $("pt-daysheet"); if (sh) sh.remove(); }
+  function close() { closeSheet(); if (el) el.classList.add("hidden"); document.documentElement.classList.remove("pt-bc-open"); }
+  // a day in Home's This week: nothing logged that day → the same sheet (work, sick or trip day)
+  document.addEventListener("click", e => {
+    const wd = e.target.closest && e.target.closest("#home-week .pt-wd"); if (!wd) return;
+    const a = window.app, ds = wd.dataset.ds; if (!a || !ds) return;
+    if (a.sessions.some(s => s.date === ds)) return;
+    let card = false; try { card = PT.cardio && PT.cardio.data().logs.some(l => l.date === ds); } catch (x) { }
+    if (card) return;
+    e.stopPropagation(); e.preventDefault(); sheet(ds);
+  }, true);
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#pt-daysheet [data-bc]"); if (b) { ensure(); if (actFn) actFn(b); } });
   PT.bigCal = { open, close, step, state: st };
 
   // the Calendar link on Home (capture phase, so the old "open the side menu" handler never runs)
@@ -142,12 +170,14 @@
     .pt-bc-sum b { display: block; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .pt-bc-sum span { font-size: .66rem; font-weight: 700; color: rgb(var(--z400)); }
     .pt-bc-d.off { background: rgb(59 130 246 / .18); border-color: rgb(96 165 250 / .5); color: rgb(var(--z100)); }
+    .pt-bc-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+    .pt-bc-kinds .pt-bc-go { font-size: .8rem; padding: 0 .2rem; }
     .pt-bc-go.off { background: rgb(var(--z800)); color: rgb(var(--z100)); }
     .pt-bc-hint { margin: .5rem .2rem 0; font-size: .7rem; color: rgb(var(--z400)); }
     .pt-bc-d.plan { background: transparent; border: 1.5px dashed rgb(var(--a500) / .6); color: rgb(var(--z200)); }
     .pt-bc-badges { margin-top: .7rem; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.8rem; border-radius: .9rem; font-size: .85rem; font-weight: 800; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); color: #facc15; }
     .pt-bc-badges svg { width: 1.2rem; height: 1.2rem; }
-    .pt-bc-sheet { position: fixed; inset: 0; z-index: 5; background: rgb(0 0 0 / .6); display: flex; align-items: flex-end; justify-content: center; }
+    .pt-bc-sheet { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / .6); display: flex; align-items: flex-end; justify-content: center; }
     .pt-bc-card { width: 100%; max-width: 40rem; max-height: 78vh; overflow-y: auto; background: rgb(var(--z900)); border: 1px solid rgb(var(--z800)); border-radius: 1.3rem 1.3rem 0 0; padding: 1rem 1rem calc(env(safe-area-inset-bottom, 0px) + 1rem); }
     .pt-bc-ch { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
     .pt-bc-ch h3 { font-size: 1.05rem; font-weight: 800; }

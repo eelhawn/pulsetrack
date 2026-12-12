@@ -342,7 +342,7 @@
       const what = withCardio ? "active days" : "workouts";
       let t = thisNeed === 0 ? `Time off this week. Your streak is safe.` : `${thisCount}/${thisNeed} ${what} this week${off ? ` (${off} day${off > 1 ? "s" : ""} off)` : ""}`;
       t += ` · ${monthActive} active days this month`;
-      if (today) t += ` · ${today.kind === "sick" ? "🤒 sick day" : "🏝 trip"}: streak is safe`;
+      if (today) t += ` · ${today.kind === "sick" ? "🤒 sick day" : today.kind === "work" ? "💼 work day" : "🏝 trip"}: streak is safe`;
       a.dom.homeMonthlyStreak.innerText = t;
     }
     return { streak, thisCount, goal: thisNeed || goal };
@@ -376,7 +376,7 @@
   /* ============================================================ the Settings boxes */
   function fmtOff(o) {
     const f = ds => PT.fmtDate(ds, { month: "short", day: "numeric" });
-    return `${o.kind === "sick" ? "🤒 Sick" : "🏝 Trip"} · ${o.from === o.to ? f(o.from) : f(o.from) + " – " + f(o.to)}`;
+    return `${o.kind === "sick" ? "🤒 Sick" : o.kind === "work" ? "💼 Work" : "🏝 Trip"} · ${o.from === o.to ? f(o.from) : f(o.from) + " – " + f(o.to)}`;
   }
   function renderBoxes(a) {
     a = a || A(); if (!a) return;
@@ -466,9 +466,9 @@
       const d = addDays(ws, i), ds = PT.ds(d), L = lift.has(ds), C = cardio.has(ds), off = offOn(a, ds);
       if (L) nl++; if (C) nc++;
       const cls = ["pt-wd tap-active"]; if (ds === today) cls.push("pt-today"); if (ds > today) cls.push("pt-future"); if (off) cls.push("pt-off");
-      html += `<button type="button" class="${cls.join(" ")}" data-ds="${ds}" aria-label="${esc(PT.fmtDate(ds, { weekday: "long", month: "short", day: "numeric" }))}${L ? ", lifting" : ""}${C ? ", cardio" : ""}${off ? ", " + (off.kind === "sick" ? "sick day" : "trip") : ""}">
+      html += `<button type="button" class="${cls.join(" ")}" data-ds="${ds}" aria-label="${esc(PT.fmtDate(ds, { weekday: "long", month: "short", day: "numeric" }))}${L ? ", lifting" : ""}${C ? ", cardio" : ""}${off ? ", " + (off.kind === "sick" ? "sick day" : off.kind === "work" ? "work day" : "trip") : ""}">
         <span class="pt-wl">${esc(d.toLocaleDateString(undefined, { weekday: "short" }))}</span><span class="pt-wn">${d.getDate()}</span>
-        <span class="pt-dots">${off ? `<span class="pt-offmark">${off.kind === "sick" ? "🤒" : "🏝"}</span>` : `<span class="pt-dot pt-lift ${L ? "on" : ""}"></span>${showCardio ? `<span class="pt-dot pt-card ${C ? "on" : ""}"></span>` : ""}`}</span></button>`;
+        <span class="pt-dots">${off ? `<span class="pt-offmark">${off.kind === "sick" ? "🤒" : off.kind === "work" ? "💼" : "🏝"}</span>` : `<span class="pt-dot pt-lift ${L ? "on" : ""}"></span>${showCardio ? `<span class="pt-dot pt-card ${C ? "on" : ""}"></span>` : ""}`}</span></button>`;
     }
     const goal = parseInt(a.settings.weeklyGoal, 10) || 3;
     box.className = SLIM + " space-y-2.5";
@@ -536,7 +536,7 @@
       const ds = wd.dataset.ds;
       if (a.sessions.some(s => s.date === ds)) { a.openHistoryForDate(ds); return; }
       if (cardioDates().includes(ds)) { a.showView("cardio"); return; }
-      const off = offOn(a, ds); if (off) { a.toast(off.kind === "sick" ? "Sick day. Your streak is safe." : "Trip day. Your streak is safe."); }
+      const off = offOn(a, ds); if (off) { a.toast(off.kind === "sick" ? "Sick day. Your streak is safe." : off.kind === "work" ? "Work day. Your streak is safe." : "Trip day. Your streak is safe."); }
       return;
     }
     const rc = e.target.closest("#home-recap");

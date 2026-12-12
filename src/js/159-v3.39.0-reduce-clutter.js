@@ -1,15 +1,15 @@
 /* =====================================================================
  * PulseTrack 3.39.0: Reduce clutter.
- *   Settings → Appearance has a switch (off by default). When it is on, the workout screen hides the rarely used buttons on each exercise:
+ *   Settings → Appearance has a switch (on by default since 3.45.0; each exercise has a ⋯ button to show its tools). When it is on, the workout screen hides the rarely used buttons on each exercise:
  *   Bar path, Clips, Warm-up and Taken?. Nothing is deleted; switch it off and they come back.
  * ===================================================================== */
 (function () {
   "use strict";
   if (typeof ApplicationUI === "undefined") return;
   const A = () => window.app, $ = id => document.getElementById(id);
-  const on = () => !!(A() && A().settings && A().settings.calm);
+  const on = () => !!(A() && A().settings && A().settings.calm !== false);   // on unless you switched it off (3.45.0)
   const css = document.createElement("style");
-  css.textContent = `body.pt-calm #view-workout .pt-bar-btn, body.pt-calm #view-workout .pt-fc-btn, body.pt-calm #view-workout .btn-warmup, body.pt-calm #view-workout .pt-taken:not(.pt-taken-back) { display: none !important; }`;
+  css.textContent = `body.pt-calm #view-workout .pt-xcard:not(.pt-more-open) .pt-bar-btn, body.pt-calm #view-workout .pt-xcard:not(.pt-more-open) .pt-fc-btn, body.pt-calm #view-workout .pt-xcard:not(.pt-more-open) .btn-warmup, body.pt-calm #view-workout .pt-xcard:not(.pt-more-open) .pt-taken:not(.pt-taken-back) { display: none !important; }`;
   document.head.appendChild(css);
   const apply = () => document.body.classList.toggle("pt-calm", on());
   const set = v => { const a = A(); a.settings.calm = !!v; try { WorkoutStorage.saveSettings(a.settings); } catch (e) { } apply(); };
