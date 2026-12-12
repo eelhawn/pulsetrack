@@ -67,7 +67,7 @@
 
   /* ================================================================ what the buttons and shortcuts do */
   function startWorkout(a) {
-    a.showView("home");                        // back on your own program (and its day), like Home's Start Workout
+    a.showView("home");                        // back on your own program (and its day), like Home's Start workout
     const b = $("btn-home-resume"); if (b) b.click();
   }
   function nextSet(a) {

@@ -73,7 +73,7 @@
         clearInterval(this.sessionInterval);
         this.sessionInterval = setInterval(() => { drawBadge(this); syncCompat(this); }, 1000);
       };
-      /** Called by Finish Workout: returns the counted seconds and clears the timer. */
+      /** Called by Finish workout: returns the counted seconds and clears the timer. */
       proto.stopStopwatch = function () {
         clearInterval(this.sessionInterval);
         const b = this.dom.stopwatchBadge; b.classList.add("hidden"); b.classList.remove("flex"); delete b.dataset.st;
@@ -126,7 +126,7 @@
         const st = T.s, sec = Math.floor(elapsedMs(T) / 1000);
         const status = st === "run" ? "Counting your workout time."
           : st === "pause" ? "Paused. This time is not counted."
-          : "Stopped. Finish Workout will save this time.";
+          : "Stopped. Finish workout will save this time.";
         const primary = st === "run"
           ? `<button type="button" data-wt="pause" class="py-3.5 rounded-xl bg-amber-500 text-zinc-950 text-sm font-extrabold tap-active">❚❚ Pause</button>`
           : `<button type="button" data-wt="resume" class="py-3.5 rounded-xl bg-emerald-600 text-white text-sm font-extrabold tap-active">▶ ${st === "stop" ? "Start again" : "Resume"}</button>`;
@@ -162,7 +162,7 @@
       PT.openTimer = () => { const app = window.app; if (app && app._tm) renderSheet(app); };
       document.addEventListener("click", e => { if (e.target.closest("#session-stopwatch-badge")) PT.openTimer(); });
 
-      /* ---------------------------------------------------------------- Finish Workout: catch a timer that was left running */
+      /* ---------------------------------------------------------------- Finish workout: catch a timer that was left running */
       const oFinish = proto.finishWorkout;
       proto.finishWorkout = async function () {
         try {

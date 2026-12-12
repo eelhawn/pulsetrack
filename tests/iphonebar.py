@@ -1,4 +1,4 @@
-"""3.11.1 on an iPhone the Finish Workout bar used to slide up the screen while you scrolled with the keyboard open (an iPhone does not
+"""3.11.1 on an iPhone the Finish workout bar used to slide up the screen while you scrolled with the keyboard open (an iPhone does not
 make the page shorter for the keyboard, so a bar fixed to the bottom moves with the page). Now, on iPhone and iPad, the bar hides while
 you type a set and comes back when the keyboard closes. Other phones keep it."""
 import os, sys
@@ -23,7 +23,7 @@ with server() as url, sync_playwright() as pw:
         p.wait_for_function('() => !!app.settings.coreHighRep', timeout=5000)
         c.eq(p.evaluate('document.documentElement.classList.contains("pt-ios")'), ios, '%s: %s' % (dev, 'marked as an iPhone' if ios else 'not marked as an iPhone'))
         p.evaluate(OPEN); p.wait_for_timeout(500)
-        c.ok(p.evaluate(BAR), '%s: mid-workout the Finish Workout bar is at the bottom' % dev)
+        c.ok(p.evaluate(BAR), '%s: mid-workout the Finish workout bar is at the bottom' % dev)
         p.focus('#view-workout input[type=number]'); p.wait_for_timeout(200)
         c.ok(p.evaluate('document.body.classList.contains("pt-kb")'), '%s: typing a set counts as the keyboard being up' % dev)
         if ios:

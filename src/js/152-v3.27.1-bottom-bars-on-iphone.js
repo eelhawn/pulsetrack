@@ -1,7 +1,7 @@
 /* =====================================================================
  * PulseTrack 3.27.1: the bottom bars stay at the bottom on an iPhone (iOS 26).
  *  The owner, with a screenshot from a friend's iPhone: "the entire bar moves up when my friend moves down the exercises". The tab bar
- *  and the Finish Workout bar sat in the middle of the screen, about a keyboard's height up.
+ *  and the Finish workout bar sat in the middle of the screen, about a keyboard's height up.
  *  Cause: an iOS 26 WebKit bug (bugs.webkit.org 297779, developer.apple.com/forums/thread/800125). After the keyboard has been open
  *  (typing a weight), the part of the page you see and the box the phone pins fixed bars to stop lining up: window.visualViewport keeps
  *  an offsetTop, or window.innerHeight stays short, after the keyboard is gone. Bars fixed to the bottom (bottom: 0) are then drawn that

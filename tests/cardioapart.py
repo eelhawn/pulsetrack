@@ -19,7 +19,7 @@ def setup(p, lifts=True, walk='25', dist='1.2'):
     p.wait_for_timeout(250)
 
 def finish(p):
-    """Finish Workout; when the Ready to save sheet comes up (there are lifting sets), tap Save workout. Returns the sheet's text or ''."""
+    """Finish workout; when the Ready to save sheet comes up (there are lifting sets), tap Save workout. Returns the sheet's text or ''."""
     p.evaluate('() => { window.__f = app.finishWorkout(); }')
     txt = ''
     try:

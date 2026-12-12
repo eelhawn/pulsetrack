@@ -77,7 +77,7 @@
     ["history", "History", "history, past workouts, previous workouts, workout log, saved workouts, old workouts", "History lists every saved workout. Tap one to see it, edit it, share it or do it again.", "view:history"],
     ["addpast", "Add a past workout", "add past workout, forgot to log, log old workout, add workout to history, missed logging, add a workout i did", "In History, tap + Add a past workout. Add exercises and sets, the day and the start time. If you don't know how long it took, leave \"I don't know\" ticked and the time is worked out from the sets.", "view:history#btn-history-add"],
     ["editpast", "Edit a past workout", "edit workout, edit old workout, edit past workout, change workout time, fix workout, edit history, change date, wrong time, add set to old workout, change duration, workout length", "In History, open the workout and tap Edit. You can change its name, day, start time and length, any set, and add or remove sets and exercises.", "view:history"],
-    ["delpast", "Delete a workout", "delete workout, remove workout, delete history", "In History, open the workout and tap Delete Workout at the bottom. Records are worked out again.", "view:history"],
+    ["delpast", "Delete a workout", "delete workout, remove workout, delete history", "In History, open the workout and tap Delete workout at the bottom. Records are worked out again.", "view:history"],
     ["sharepast", "Share a workout", "share workout, send workout, share a day", "In History, open the workout and tap Share. On the workout screen, More > Share day sends today's plan.", "view:history"],
     ["progress", "Progress", "progress, stats, statistics, analytics, charts, graphs, trends", "Progress has Overview, Muscles, Strength, History, Badges and Social tabs.", "progress:overview"],
     ["records", "Records", "records, prs, pr, personal best, personal record, best lift, max", "Your latest records are in Progress > Overview, and every record over time in Progress > History. Each exercise's sheet shows its own best.", "progress:overview"],
@@ -139,13 +139,13 @@
     ["tags", "Warm-up and drop sets", "warm up set, warmup, drop set, tag set, mark warm up", "Tap the R next to a set to mark it W (warm-up) or D (drop set). Warm-ups don't count toward records or volume.", "view:workout"],
     ["sets", "Add or remove sets", "add set, remove set, more sets, fewer sets, extra set", "Under each exercise, tap + Set or − Set.", "view:workout"],
     ["note", "Exercise notes", "note, exercise note, notes, seat setting, machine settings", "Tap 📝 on an exercise card for a note, or ⚙ Setup for machine settings.", "view:workout"],
-    ["finish", "Finish a workout", "finish workout, save workout, end workout, done with workout", "Tap Finish Workout at the bottom of the workout screen.", "view:workout"],
+    ["finish", "Finish a workout", "finish workout, save workout, end workout, done with workout", "Tap Finish workout at the bottom of the workout screen.", "view:workout"],
     ["skip", "Skip a day", "skip day, skip workout, skip today", "On the workout screen, tap ⋯ More > Skip day.", "view:workout"],
     ["guided", "Guided mode", "guided mode, one exercise at a time, guided", "On the workout screen, tap 🎯 Guided to go one exercise at a time.", "view:workout"],
     ["sayset", "Say a set", "say a set, voice logging, log by voice, speak sets", "On the workout screen, tap 🎤 Say a set and say the weight and reps.", "view:workout"],
     ["gymmode", "Gym mode", "gym mode, big buttons, bigger buttons", "On the workout screen, tap 🏋️ Gym mode for bigger buttons.", "view:workout"],
-    ["build", "Build a workout", "build a workout, make me a workout, generate workout, quick workout, suggested workout", "Home > Build a Workout makes one from what you want to train and the time you have.", "view:home#pt-build-open"],
-    ["empty", "Empty workout", "empty workout, freestyle, blank workout, start from scratch", "Home > Empty Workout, then add exercises as you go.", "view:home#tile-empty"],
+    ["build", "Build a workout", "build a workout, make me a workout, generate workout, quick workout, suggested workout", "Home > Build a workout makes one from what you want to train and the time you have.", "view:home#pt-build-open"],
+    ["empty", "Empty workout", "empty workout, freestyle, blank workout, start from scratch", "Home > Empty workout, then add exercises as you go.", "view:home#tile-empty"],
     ["buildprogram", "Build a program", "build a program, create program, make a program, custom program, design program", "Programs > Build me a program, or Create your own.", "view:programs#pt-prog-build"],
     ["importprogram", "Import a program", "import program, paste program, share link, program file", "Programs has Paste a program, Import a file and Share link.", "view:programs"],
     ["starprog", "Star a program", "star, starred, star a program, favorite program, favourite program, save a program, pin a program, keep a program at the top", "Programs: tap the star on a program. Starred programs sit together at the top of the list, and the Starred chip shows only them. Tap the star again to take it off.", "view:programs"],   // 3.11.0
@@ -230,7 +230,7 @@
     const d = c.day;
     if (d && d.exercises.length && d.exercises.some(x => x.done > 0)) {
       const nx = d.exercises.find(x => x.done < x.sets);
-      if (!nx) return { kind: "next", title: "All done", text: `Everything in ${d.title} is checked off. Tap Finish Workout to save it.`, actions: [{ label: "Go to my workout", nav: "view:workout" }] };
+      if (!nx) return { kind: "next", title: "All done", text: `Everything in ${d.title} is checked off. Tap Finish workout to save it.`, actions: [{ label: "Go to my workout", nav: "view:workout" }] };
       const lt = lastText(a, nx.name);
       return { kind: "next", title: "Up next: " + nx.name, text: `Set ${nx.done + 1} of ${nx.sets}${nx.reps ? ", " + nx.reps + " reps" : ""}.${lt ? " Last time: " + lt + "." : ""}`, actions: [{ label: "Go to my workout", nav: "view:workout" }] };
     }

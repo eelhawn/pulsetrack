@@ -1,6 +1,6 @@
 """3.27.1 the bottom bars stay at the bottom on an iPhone (the owner, with a friend's iPhone screenshot: "the entire bar moves up when my
 friend moves down the exercises"). iOS 26 (WebKit bug 297779) can leave the visible area out of line with the box fixed bars are pinned to
-after the keyboard has been up, so the tab bar and the Finish Workout bar sat mid-screen. Chromium cannot do that, so this test stands in
+after the keyboard has been up, so the tab bar and the Finish workout bar sat mid-screen. Chromium cannot do that, so this test stands in
 a fake window.visualViewport and checks that the bars are moved by exactly the gap (offsetTop + height - innerHeight), only on an iPhone,
 not while typing or pinch-zoomed, not for a gap too big to be real, only once a gap has lasted 150 ms, and back at once when it closes."""
 import os, sys
@@ -30,7 +30,7 @@ with page(w=390, h=844) as p:
     p.evaluate(f'''() => {{ const pr = {PROG}, d = pr.days.find(x => x.dayNumber === 1); app.selectProgram(pr, d, true); app.activeDay = d;
       app.logs[app.getLogKey(pr.id, 1, d.exercises[0].id, 0)] = {{ weight: "100", reps: "10", completed: true, tag: "R" }}; app.showView("workout"); }}''')
     p.wait_for_timeout(500)
-    c.eq(p.evaluate('() => [!document.getElementById("finish-bar").classList.contains("hidden"), document.body.classList.contains("pt-tabs")]'), [True, True], 'set up: in a workout, Finish Workout bar and tab bar showing')
+    c.eq(p.evaluate('() => [!document.getElementById("finish-bar").classList.contains("hidden"), document.body.classList.contains("pt-tabs")]'), [True, True], 'set up: in a workout, Finish workout bar and tab bar showing')
     top0 = p.evaluate(TOP, 'pt-tabbar'); fin0 = p.evaluate(TOP, 'finish-bar')
 
     # ---- not an iPhone: nothing moves

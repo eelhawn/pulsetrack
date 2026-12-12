@@ -507,12 +507,12 @@
             ${(() => { const t = this.shortDayTitle(this.activeProgram, this.activeDay), q = PT.dayTitleParts ? PT.dayTitleParts(t) : { main: t, sub: "" };
               return `<span class="pt-un-name text-white">${PT.esc(q.main)}</span>${q.sub ? `<span class="pt-un-sub">${PT.esc(q.sub)}</span>` : ""}`; })()}`;
           upNext.classList.remove("hidden");
-          resumeLbl.innerText = (this.activeDay.exercises || []).length ? "Start Workout" : "Open Day";
+          resumeLbl.innerText = (this.activeDay.exercises || []).length ? "Start workout" : "Open Day";
           const chip = document.getElementById("home-chip"); if (chip) chip.innerText = "ACTIVE ROUTINE";
         } else {
           const chip = document.getElementById("home-chip"); if (chip) chip.innerText = "NO PROGRAM CHOSEN";
           upNext.classList.add("hidden");
-          resumeLbl.innerText = "Choose a Program";
+          resumeLbl.innerText = "Choose a program";
         }
         this.renderStreak();
         this.renderHomeBanners();
@@ -972,7 +972,7 @@
         } else { filterBox.className = "hidden"; filterBox.innerHTML = ""; }
 
         if (!shown.length) {
-          list.innerHTML = `<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-sm text-zinc-400">No saved workouts yet.<br><span class="text-xs text-zinc-500">Check off your sets and tap <b>Finish Workout</b> to save one.</span></div>`;
+          list.innerHTML = `<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center text-sm text-zinc-400">No saved workouts yet.<br><span class="text-xs text-zinc-500">Check off your sets and tap <b>Finish workout</b> to save one.</span></div>`;
           return;
         }
         const groups = [];
@@ -1055,11 +1055,11 @@
         const footer = editing
           ? `<div class="flex gap-2"><button id="ss-cancel" class="${btn} px-4 bg-zinc-800 text-zinc-300">Cancel</button><button id="ss-save" class="${btn} flex-1 bg-emerald-600 text-white">Save Changes</button></div>`
           : `<div class="grid grid-cols-4 gap-2">
-              <button id="ss-repeat" class="${btn} col-span-2 bg-emerald-600 text-white">↻ Do Again</button>
+              <button id="ss-repeat" class="${btn} col-span-2 bg-emerald-600 text-white">↻ Do again</button>
               <button id="ss-edit" class="${btn} bg-zinc-800 text-zinc-200">Edit</button>
               <button id="ss-share" class="${btn} bg-zinc-800 text-zinc-200">Share</button>
               <button id="ss-template" class="${btn} col-span-2 bg-zinc-800 text-zinc-200">💾 Save as Routine</button>
-              <button id="ss-delete" class="${btn} col-span-2 bg-rose-950/40 border border-rose-800/40 text-rose-300">Delete Workout</button>
+              <button id="ss-delete" class="${btn} col-span-2 bg-rose-950/40 border border-rose-800/40 text-rose-300">Delete workout</button>
             </div>`;
         const sub = `${PT.fmtDate(s.date, { weekday: "long", month: "short", day: "numeric", year: "numeric" })} · ${s.ptitle}`;
         const bodyEl = this.openSheet(s.dtitle, sub, body, footer);
@@ -1078,7 +1078,7 @@
             bodyEl.querySelectorAll(".es-min").forEach(inp => { const st = draft[inp.dataset.e].sets[inp.dataset.s]; st.min = Math.max(0, parseFloat(inp.value) || 0); });
             bodyEl.querySelectorAll(".es-dist").forEach(inp => { const st = draft[inp.dataset.e].sets[inp.dataset.s]; const d = parseFloat(inp.value); if (d > 0) st.dist = d; else delete st.dist; });
             const ex = draft.map((e, ei) => Object.assign({}, e, { sets: e.sets.filter((_, si) => !removed.has(ei + ":" + si)) })).filter(e => e.sets.length);
-            if (!ex.length) { await PT.alert("A workout needs at least one set. Use Delete Workout instead."); return; }
+            if (!ex.length) { await PT.alert("A workout needs at least one set. Use Delete workout instead."); return; }
             const names = new Set((s.ex || []).map(e => e.name));
             s.ex = ex;
             s.sets = ex.reduce((a, e) => a + e.sets.length, 0);

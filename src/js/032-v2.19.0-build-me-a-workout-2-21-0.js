@@ -637,7 +637,7 @@
   PT.autoFocus = autoFocus; PT.buildPresets = PRESETS; PT.buildIsComp = isComp;
 
   /* ------------------------------------------------------------------ Home card and menu */
-  /* the Build button lives in the "Start training" row of the Home page itself (index.html), next to Empty Workout and Cardio */
+  /* the Build button lives in the "Start training" row of the Home page itself (index.html), next to Empty workout and Cardio */
   function buildCard(a) { const box = document.getElementById("home-build"); if (box) box.classList.remove("hidden"); }
   const oHome = proto.renderHomeView;
   proto.renderHomeView = function () {

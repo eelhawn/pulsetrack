@@ -84,7 +84,7 @@ with page(w=360) as p:
     f.wait_for_timeout(2500)
     fr = [x for x in f.frames if x.url.startswith(url)]
     txt = fr[0].evaluate('() => document.body.innerText') if fr else ''
-    c.ok('only runs on its own page' in txt and 'Start Workout' not in txt, 'inside another site\'s frame the app hides and says why')
+    c.ok('only runs on its own page' in txt and 'Start workout' not in txt, 'inside another site\'s frame the app hides and says why')
     c.ok(fr and fr[0].evaluate('() => { const a = document.querySelector("a"); return !!a && a.target === "_blank" && /noopener/.test(a.rel) && a.href.startsWith(location.origin); }'), 'with a link that opens PulseTrack on its own')
     f.close()
 

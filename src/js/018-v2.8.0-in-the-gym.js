@@ -390,7 +390,7 @@
         </div>`);
       let done = false;
       el.__onClose = () => { if (!done) { done = true; resolve(false); } };
-      // "Save workout" wakes up a moment after the sheet opens, so a second tap meant for Finish Workout (or a strap
+      // "Save workout" wakes up a moment after the sheet opens, so a second tap meant for Finish workout (or a strap
       // brushing the screen) can't land on it
       setTimeout(() => { const y = card.querySelector('[data-fin="yes"]'); if (y) { y.style.pointerEvents = ""; y.style.opacity = ""; } }, 700);
       card.addEventListener("click", e => {

@@ -89,16 +89,15 @@
     const t28 = now - 28 * DAY, before = {}, recent = {};
     S(a).forEach(s => { const b = bestE1(a, s), t = sessTime(s); Object.keys(b).forEach(k => { const tgt = t < t28 ? before : recent; tgt[k] = Math.max(tgt[k] || 0, b[k]); }); });
     let g = null; Object.keys(recent).forEach(k => { if (before[k] > 0) { const p = 100 * (recent[k] / before[k] - 1); if (p > 0.5 && (!g || p > g.p)) g = { k, p }; } });
-    if (g) out.push(`Your ${g.k} is up ${g.p.toFixed(1)}% in the last four weeks. That is real progress.`);
+    if (g) out.push(`Your ${g.k} is up ${g.p.toFixed(1)}% in the last four weeks.`);
     const w = PT.weeksOf(a), mon = mondayOf(now); let vNow = 0, vOld = 0; for (let i = 0; i < 4; i++) { vNow += (w.get(mon - i * 7 * DAY) || { v: 0 }).v; vOld += (w.get(mon - (i + 4) * 7 * DAY) || { v: 0 }).v; }
-    if (vOld > 0 && vNow > vOld * 1.05) out.push(`You lifted ${Math.round(100 * (vNow / vOld - 1))}% more than the four weeks before. Keep stacking it.`);
-    if (st.streak.cur >= 2) out.push(`${st.streak.cur} weeks in a row hitting your goal. Do not break the chain.`);
+    if (vOld > 0 && vNow > vOld * 1.05) out.push(`You lifted ${Math.round(100 * (vNow / vOld - 1))}% more than the four weeks before.`);
+    if (st.streak.cur >= 2) out.push(`${st.streak.cur} weeks in a row hitting your goal.`);
     const monthPrs = S(a).filter(s => new Date(sessTime(s)).getMonth() === new Date().getMonth() && sessTime(s) > now - 31 * DAY).reduce((n, s) => n + (s.prs || []).length, 0);
-    if (monthPrs >= 2) out.push(`${monthPrs} personal records this month. You are getting stronger.`);
-    if (!PT.rewardsOff && st.lv && st.lv.span - st.lv.into <= 250) out.push(`${fmt(Math.max(0, st.lv.span - st.lv.into))} XP to Level ${st.lv.L + 1}. One good session might do it.`);
-    if (idle !== null && idle >= 6) out.push("Welcome back. A short session today restarts the habit. Do not worry about the numbers.");
-    out.push("Slow reps, full range, and write it down. That is the whole secret.", "Sleep and protein are half the work. Eat up and rest well tonight.", "Showing up on a bad day is worth more than a great day you skipped.");
-    return seedPick(out, S(a).length);
+    if (monthPrs >= 2) out.push(`${monthPrs} personal records this month.`);
+    if (!PT.rewardsOff && st.lv && st.lv.span - st.lv.into <= 250) out.push(`${fmt(Math.max(0, st.lv.span - st.lv.into))} XP to Level ${st.lv.L + 1}.`);
+    if (idle !== null && idle >= 6) out.push("First session in a while. A short one counts.");
+    return out.length ? seedPick(out, S(a).length) : "";
   }
   PT.coach = coach;
 
@@ -126,7 +125,7 @@
   PT.nudges = nudges;
   function drawNudge(a) {
     const box = $("pt-home-extra"), you = $("pt-you-card"); if (!box || !you) return; let n = $("pt-nudge");
-    const list = nudges(a), it = list[0], line = it ? it : (S(a).length ? { id: "coach" + PT.ds(), icon: "💬", text: coach(a), act: "", cta: "" } : null);
+    const list = nudges(a), it = list[0], line = it ? it : (S(a).length && coach(a) ? { id: "coach" + PT.ds(), icon: "", text: coach(a), act: "", cta: "" } : null);
     if (!line || (!it && snoozed(a, line.id))) { if (n) n.remove(); return; }
     if (!n) { n = document.createElement("div"); n.id = "pt-nudge"; }
     n.dataset.id = line.id; n.dataset.act = line.act || ""; n.dataset.region = line.region || "";
@@ -161,7 +160,7 @@
   function summaryLine(a) {
     const t = $("btn-summary-template"); if (!t || !t.parentElement || !a.lastSummary) return; let l = $("pt-coach-line");
     if (!l) { l = document.createElement("p"); l.id = "pt-coach-line"; t.parentElement.insertBefore(l, t.parentElement.firstChild); }
-    l.textContent = "💬 " + coach(a);
+    const ct = coach(a); l.textContent = ct; l.classList.toggle("hidden", !ct);
   }
   const oFin = proto.finishWorkoutV2;
   proto.finishWorkoutV2 = async function () { const r = await oFin.apply(this, arguments); try { summaryLine(this); } catch (e) { } return r; };

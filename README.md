@@ -3,7 +3,7 @@
 **A free workout tracker that lives on your phone and works with no internet.**
 Pick a program, log your sets, beat your records. No account, no ads, no sign-up. Your data stays on your phone (the optional live family board, off until you start or join one, sends only a small scrambled update).
 
-*Version 3.45.0*
+*Version 3.46.0*
 
 PulseTrack installs to your home screen like a normal app. It comes with **59 ready-made programs** (nearly all of them planned over several weeks, six of them two-a-day, with morning and evening sessions; 12-week plans from Arnold, Ronnie Coleman, Phil Heath and Kris Gethin, plus routines of pro bodybuilders like Mike Mentzer, Dorian Yates, Frank Zane, Chris Bumstead, Flex Wheeler, Lee Priest, Layne Norton, Reg Park, Dave Draper and Dexter Jackson) and **646 exercises**, and you can add your own of both. It has rest and interval timers, a separate **cardio and sports logger**, charts, personal records, a 1-rep-max calculator, body tracking, and a muscle map that shows what is recovered and what is behind. You can change how it looks (light or dark, 304 themes, any colour, 40 fonts).
 
@@ -826,7 +826,7 @@ App pop-ups (confirmations, text boxes, lists) match your theme in light or dark
 **Offline, in detail (new in 2.58.0).**
 - **A weak connection opens the saved app.** A phone with one bar of signal, a gym wifi that has not logged you in, or a dead mobile connection can leave a request hanging for a minute without ever failing, which is not the same as airplane mode. The app used to wait on it. Now, if the network has not answered within 4 seconds, it opens the saved copy and keeps trying in the background to refresh it.
 - **A wifi login page can no longer replace the app.** Hotel, gym and airport wifi often answer every address with a login page. The app now checks that what came back is really its own file, and otherwise acts as if it were offline.
-- **It tells you.** Settings → App says **Works offline ✓**, the Settings list shows "Version 3.45.0 · works offline ✓", and the side menu has a small "offline ✓" next to the version. When the saved copy is missing (the phone cleaned it up, or the first save never finished) it says **Not saved for offline yet** with a **Save now** button, and it saves the copy again by itself the next time you open the app or come back online.
+- **It tells you.** Settings → App says **Works offline ✓**, the Settings list shows "Version 3.46.0 · works offline ✓", and the side menu has a small "offline ✓" next to the version. When the saved copy is missing (the phone cleaned it up, or the first save never finished) it says **Not saved for offline yet** with a **Save now** button, and it saves the copy again by itself the next time you open the app or come back online.
 - **Home screen app:** it asks the phone to keep the saved copy and your data from being cleaned up automatically. Phones allow this for installed apps without asking.
 - Saving a new version is all or nothing: the app is only replaced once all three files (`index.html`, `exercises.js`, `programs.js`) came back whole (the openGym library, `opengym-exercises.js`, is saved too but never holds an update back), so you never end up with half of an update.
 
@@ -923,6 +923,16 @@ PulseTrack is free software under the **GNU Affero General Public License v3.0**
 Using the app published at https://eelhawn.github.io/pulsetrack is covered by the [Terms of Service](TERMS.md) and the [Privacy Policy](PRIVACY.md). In short: it is a tracking tool, not medical or training advice, you train at your own risk, and nothing you log is ever sent to the developer. The Terms do not limit anything the AGPL lets you do with the source code.
 
 ## Version history
+
+**3.46.0**
+(From a review by a second Claude that had never seen the app.)
+- **Rest timer** is a slim strip called Rest. It shows only on the workout screen (and Guided), not over History or Progress, and the workout leaves room under the last set so it no longer covers the next set. -15 / +15 are bigger.
+- **Finish summary** says **Saved** (no trophy). The old "lifts up" box is gone; one comparison with last time stays. Do again, Stretch and Guided mobility are under **More**, and Done stays at the bottom of the card.
+- **Wording.** The side menu says PulseTrack / Workout log (there is no Pro tier). Stock coach lines ("That is the whole secret", "Sleep and protein are half the work", "That is real progress", and similar) are gone; the coach line now only shows facts from your data. Buttons use sentence case (Start workout, Finish workout, Build a workout, Empty workout, Delete workout, Choose a program, Do again).
+- **Fresh install.** Progress hides the Deload and Plateau checks until you have 3 saved workouts.
+- **Tap areas** for move up/down, Form tips, rest, note, Drop, set tag and − / + Set are bigger without changing how the card looks. Gym mode units no longer wrap ("lb / s") at 360 px.
+- Not changed on purpose: the grey default accent (Pewter) and the top glow are Look settings you can change, and your own accent is untouched. The summary buttons keep "lbs".
+- New test: `tests/calmer.py` (28 checks); `tests/calm.py` and `tests/ui.py` updated.
 
 **3.45.0**
 - **Tidier Home and workout.** Reduce clutter is now on by default: each exercise shows only its main controls, and a **⋯** button next to the name opens the extra tools (Bar path, Clips, Warm-up, Taken). The backup banner is one slim line ("Back up · last: 9 days ago"). A quiet **Backed up N days ago · Back up now** line shows when the banner is not up.

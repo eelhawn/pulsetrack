@@ -184,7 +184,7 @@
     readInputs(body);
     const d = ED.d;
     const ex = d.ex.map(e => Object.assign({}, e, { sets: e.sets.filter(st => isCardio(st) ? num(st.min) > 0 || num(st.dist) > 0 : num(st.r) > 0 || num(st.w) > 0) })).filter(e => e.sets.length);
-    if (!ex.length) { await PT.alert(ED.id ? "A workout needs at least one set with weight or reps. Use Delete Workout to remove it." : "Add an exercise and at least one set with weight or reps."); return; }
+    if (!ex.length) { await PT.alert(ED.id ? "A workout needs at least one set with weight or reps. Use Delete workout to remove it." : "Add an exercise and at least one set with weight or reps."); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) { await PT.alert("Pick the day of the workout."); return; }
     if (d.date > PT.ds()) { await PT.alert("That day hasn't happened yet. Pick today or an earlier day."); return; }
     const dur = d.auto ? estimate(app, ex) : d.dur;

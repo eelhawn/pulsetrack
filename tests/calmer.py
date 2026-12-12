@@ -1,0 +1,30 @@
+"""3.46.0: slim rest timer, "Saved" summary, fresh-install Progress, coach lines."""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import page, Checks
+c = Checks('calmer')
+for w in (390, 360):
+    with page(w=w, h=800) as p:
+        p.evaluate('() => { app.selectProgram(app.data.programs.find(x => x.id === "frank_zane_upper_lower_4day"), null, true); app.showView("workout"); }'); p.wait_for_timeout(500)
+        p.evaluate('() => document.querySelector(\'[data-ex-card="0"] .btn-check-set\').click()'); p.wait_for_timeout(700)
+        h = p.evaluate('() => document.getElementById("floating-rest-timer").offsetHeight')
+        c.ok(0 < h <= 64, '%dpx: the rest timer is a slim strip (%d px)' % (w, h))
+        c.eq(p.evaluate('() => document.querySelector("#floating-rest-timer h4").textContent'), 'Rest', '%dpx: it is called Rest' % w)
+        c.ok(p.evaluate('() => document.body.classList.contains("pt-rest-on") && parseFloat(getComputedStyle(document.getElementById("view-workout")).paddingBottom) > 40'), '%dpx: the workout leaves room under the last set' % w)
+        p.evaluate('() => app.showView("history")'); p.wait_for_timeout(300)
+        c.eq(p.evaluate('() => getComputedStyle(document.getElementById("floating-rest-timer")).display'), 'none', '%dpx: not shown over History' % w)
+        p.evaluate('() => { app.showView("workout"); document.getElementById("btn-timer-dismiss").click(); }')
+        p.evaluate('() => app.activeDay.exercises.forEach((e, i) => document.querySelectorAll(\'[data-ex-card="\' + i + \'"] .btn-check-set\').forEach(b => b.click()))')
+        p.evaluate('() => app.finishWorkoutV2 ? app.finishWorkoutV2() : app.finishWorkout()'); p.wait_for_timeout(1200)
+        c.eq(p.evaluate('() => document.querySelector("#modal-workout-summary h3").textContent.trim()'), 'Saved', '%dpx: the summary says Saved' % w)
+        c.ok(p.evaluate('() => !document.querySelector("#modal-workout-summary .max-w-sm").firstElementChild.offsetParent'), '%dpx: no trophy' % w)
+        c.ok(p.evaluate('() => !!document.querySelector("#pt-sum-more #pt-summary-again")'), '%dpx: Do again sits under More' % w)
+        c.ok(p.evaluate('() => { const d = document.getElementById("btn-close-summary").getBoundingClientRect(); return d.bottom <= innerHeight && d.height > 30; }'), '%dpx: Done is on screen' % w)
+        c.ok(p.evaluate('() => !document.getElementById("pt-coach-line") || !/secret|Sleep and protein|great day you skipped/.test(document.getElementById("pt-coach-line").textContent)'), '%dpx: no stock motivation line' % w)
+        p.evaluate('() => { document.getElementById("modal-workout-summary").classList.add("hidden"); app.sessions = []; app.showView("progress"); }'); p.wait_for_timeout(500)
+        c.ok(p.evaluate('() => document.body.classList.contains("pt-fresh") && !document.querySelector("#view-progress #pt-plateau-card")?.offsetParent'), '%dpx: Plateau and Deload wait for 3 workouts' % w)
+        c.ok(p.evaluate('() => document.documentElement.scrollWidth <= innerWidth'), '%dpx: no sideways scroll' % w)
+        c.ok('Athletic' not in p.evaluate('() => document.body.innerText + document.getElementById("side-drawer").textContent'), '%dpx: no "Athletic Training Suite"' % w)
+        c.ok(p.evaluate('() => !!document.querySelector("#btn-start-workout, #btn-home-resume, #view-home")'), '%dpx: page ok' % w)
+        c.ok(not p.errors, '%dpx: no JS errors %s' % (w, p.errors))
+c.done()

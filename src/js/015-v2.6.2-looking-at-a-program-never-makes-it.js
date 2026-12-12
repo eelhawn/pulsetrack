@@ -2,7 +2,7 @@
     /* =====================================================================
      * PulseTrack 2.6.2: looking at a program never makes it your current one.
      * You pick it yourself with "Select". Until then, whatever you open
-     * is only being viewed; Home, the menu and "Start Workout" keep using
+     * is only being viewed; Home, the menu and "Start workout" keep using
      * the program you selected.
      * ===================================================================== */
     (function () {
