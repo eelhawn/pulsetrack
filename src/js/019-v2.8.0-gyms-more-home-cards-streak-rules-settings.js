@@ -301,7 +301,10 @@
   /* ============================================================ streak rules */
   const timeOff = a => (Array.isArray(a.settings.timeOff) ? a.settings.timeOff : []).filter(o => o && o.from && o.to && o.from <= o.to);
   const offOn = (a, ds) => timeOff(a).find(o => o.from <= ds && ds <= o.to) || null;
-  const offInWeek = (a, ws) => { let n = 0; for (let i = 0; i < 7; i++) if (offOn(a, PT.ds(addDays(ws, i)))) n++; return n; };
+  // 3.48.0: a work day counts as a workout (it is an active day and adds to the week's count), so it does not lower the goal; sick and trip days still do
+  const offInWeek = (a, ws) => { let n = 0; for (let i = 0; i < 7; i++) { const o = offOn(a, PT.ds(addDays(ws, i))); if (o && o.kind !== "work") n++; } return n; };
+  const workDates = a => { const out = [], today = PT.ds(); timeOff(a).filter(o => o.kind === "work").forEach(o => { const d = PT.fromDs(o.from); for (let i = 0; i < 400; i++) { const ds = PT.ds(d); if (ds > o.to || ds > today) break; out.push(ds); d.setDate(d.getDate() + 1); } }); return out; };
+  PT.workDays = () => { const a = A(); return a ? workDates(a) : []; };
   const cardioDates = () => { try { return PT.cardio ? PT.cardio.data().logs.map(l => l.date) : []; } catch (e) { return []; } };
   PT.timeOffOn = ds => { const a = A(); return a ? offOn(a, ds) : null; };
 
@@ -309,6 +312,7 @@
     const a = this, goal = parseInt(a.settings.weeklyGoal, 10) || 3, withCardio = !!a.settings.cardioStreak;
     const dates = new Set(a.trainingDates());
     if (withCardio) cardioDates().forEach(d => dates.add(d));
+    workDates(a).forEach(d => dates.add(d));
     const perWeek = {};
     let first = null;
     dates.forEach(ds => {
@@ -339,10 +343,10 @@
     if (title) title.innerText = streak ? `${streak}-week streak` : "Consistency";
     if (a.dom.homeMonthlyStreak) {
       const off = offInWeek(a, thisWeek), today = offOn(a, PT.ds());
-      const what = withCardio ? "active days" : "workouts";
+      const what = withCardio ? "active days" : (workDates(a).length ? "workouts and work days" : "workouts");
       let t = thisNeed === 0 ? `Time off this week. Your streak is safe.` : `${thisCount}/${thisNeed} ${what} this week${off ? ` (${off} day${off > 1 ? "s" : ""} off)` : ""}`;
       t += ` · ${monthActive} active days this month`;
-      if (today) t += ` · ${today.kind === "sick" ? "🤒 sick day" : today.kind === "work" ? "💼 work day" : "🏝 trip"}: streak is safe`;
+      if (today) t += ` · ${today.kind === "sick" ? "🤒 sick day" : today.kind === "work" ? "💼 work day (counts)" : "🏝 trip"}: streak is safe`;
       a.dom.homeMonthlyStreak.innerText = t;
     }
     return { streak, thisCount, goal: thisNeed || goal };
@@ -536,7 +540,7 @@
       const ds = wd.dataset.ds;
       if (a.sessions.some(s => s.date === ds)) { a.openHistoryForDate(ds); return; }
       if (cardioDates().includes(ds)) { a.showView("cardio"); return; }
-      const off = offOn(a, ds); if (off) { a.toast(off.kind === "sick" ? "Sick day. Your streak is safe." : off.kind === "work" ? "Work day. Your streak is safe." : "Trip day. Your streak is safe."); }
+      const off = offOn(a, ds); if (off) { a.toast(off.kind === "sick" ? "Sick day. Your streak is safe." : off.kind === "work" ? "Work day. It counts as a workout." : "Trip day. Your streak is safe."); }
       return;
     }
     const rc = e.target.closest("#home-recap");
