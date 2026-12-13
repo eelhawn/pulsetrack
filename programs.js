@@ -108925,13 +108925,12 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d2_glute-kickbacks",
-      "name": "Glute Kickbacks",
+      "id": "my_6day_chest_back_legs_sharms_d2_smith-machine-hip-thrusts",
+      "name": "Smith Machine Hip Thrusts",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
-      "type": "standard",
-      "notes": "Per leg."
+      "type": "standard"
      },
      {
       "id": "my_6day_chest_back_legs_sharms_d2_standing-calf-raises",
@@ -109494,13 +109493,12 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d10_glute-kickbacks",
-      "name": "Glute Kickbacks",
+      "id": "my_6day_chest_back_legs_sharms_d10_smith-machine-hip-thrusts",
+      "name": "Smith Machine Hip Thrusts",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
-      "type": "standard",
-      "notes": "Per leg."
+      "type": "standard"
      },
      {
       "id": "my_6day_chest_back_legs_sharms_d10_standing-calf-raises",
@@ -110063,13 +110061,12 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d18_glute-kickbacks",
-      "name": "Glute Kickbacks",
+      "id": "my_6day_chest_back_legs_sharms_d18_smith-machine-hip-thrusts",
+      "name": "Smith Machine Hip Thrusts",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
-      "type": "standard",
-      "notes": "Per leg."
+      "type": "standard"
      },
      {
       "id": "my_6day_chest_back_legs_sharms_d18_standing-calf-raises",
@@ -110632,13 +110629,12 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d26_glute-kickbacks",
-      "name": "Glute Kickbacks",
+      "id": "my_6day_chest_back_legs_sharms_d26_smith-machine-hip-thrusts",
+      "name": "Smith Machine Hip Thrusts",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
-      "type": "standard",
-      "notes": "Per leg."
+      "type": "standard"
      },
      {
       "id": "my_6day_chest_back_legs_sharms_d26_standing-calf-raises",
@@ -111201,13 +111197,12 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d34_glute-kickbacks",
-      "name": "Glute Kickbacks",
+      "id": "my_6day_chest_back_legs_sharms_d34_smith-machine-hip-thrusts",
+      "name": "Smith Machine Hip Thrusts",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
-      "type": "standard",
-      "notes": "Per leg."
+      "type": "standard"
      },
      {
       "id": "my_6day_chest_back_legs_sharms_d34_standing-calf-raises",
@@ -111770,13 +111765,12 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d42_glute-kickbacks",
-      "name": "Glute Kickbacks",
+      "id": "my_6day_chest_back_legs_sharms_d42_smith-machine-hip-thrusts",
+      "name": "Smith Machine Hip Thrusts",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
-      "type": "standard",
-      "notes": "Per leg."
+      "type": "standard"
      },
      {
       "id": "my_6day_chest_back_legs_sharms_d42_standing-calf-raises",
@@ -112339,13 +112333,12 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d50_glute-kickbacks",
-      "name": "Glute Kickbacks",
+      "id": "my_6day_chest_back_legs_sharms_d50_smith-machine-hip-thrusts",
+      "name": "Smith Machine Hip Thrusts",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
-      "type": "standard",
-      "notes": "Per leg."
+      "type": "standard"
      },
      {
       "id": "my_6day_chest_back_legs_sharms_d50_standing-calf-raises",
@@ -112908,13 +112901,12 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d58_glute-kickbacks",
-      "name": "Glute Kickbacks",
+      "id": "my_6day_chest_back_legs_sharms_d58_smith-machine-hip-thrusts",
+      "name": "Smith Machine Hip Thrusts",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
-      "type": "standard",
-      "notes": "Per leg."
+      "type": "standard"
      },
      {
       "id": "my_6day_chest_back_legs_sharms_d58_standing-calf-raises",
