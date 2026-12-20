@@ -109405,8 +109405,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d9_machine-chest-press",
-      "name": "Machine Chest Press",
+      "id": "my_6day_chest_back_legs_sharms_d9_converging-chest-press-machine-selectorized",
+      "name": "Converging Chest Press Machine (Selectorized)",
       "sets": 3,
       "reps": "8-10",
       "restSeconds": 90,
@@ -110541,8 +110541,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d25_machine-chest-press",
-      "name": "Machine Chest Press",
+      "id": "my_6day_chest_back_legs_sharms_d25_converging-chest-press-machine-selectorized",
+      "name": "Converging Chest Press Machine (Selectorized)",
       "sets": 3,
       "reps": "8-10",
       "restSeconds": 90,
@@ -111677,8 +111677,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d41_machine-chest-press",
-      "name": "Machine Chest Press",
+      "id": "my_6day_chest_back_legs_sharms_d41_converging-chest-press-machine-selectorized",
+      "name": "Converging Chest Press Machine (Selectorized)",
       "sets": 3,
       "reps": "8-10",
       "restSeconds": 90,
@@ -112813,8 +112813,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d57_machine-chest-press",
-      "name": "Machine Chest Press",
+      "id": "my_6day_chest_back_legs_sharms_d57_converging-chest-press-machine-selectorized",
+      "name": "Converging Chest Press Machine (Selectorized)",
       "sets": 3,
       "reps": "8-10",
       "restSeconds": 90,
