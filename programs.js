@@ -109524,8 +109524,8 @@ const BUILTIN_PROGRAMS = [
     "estimatedMinutes": 75,
     "exercises": [
      {
-      "id": "my_6day_chest_back_legs_sharms_d11_machine-shoulder-press",
-      "name": "Machine Shoulder Press",
+      "id": "my_6day_chest_back_legs_sharms_d11_iso-lateral-plate-loaded-shoulder-press-hammer-strength",
+      "name": "Iso-Lateral Plate-Loaded Shoulder Press (Hammer Strength)",
       "sets": 3,
       "reps": "6-8",
       "restSeconds": 120,
@@ -110660,8 +110660,8 @@ const BUILTIN_PROGRAMS = [
     "estimatedMinutes": 75,
     "exercises": [
      {
-      "id": "my_6day_chest_back_legs_sharms_d27_machine-shoulder-press",
-      "name": "Machine Shoulder Press",
+      "id": "my_6day_chest_back_legs_sharms_d27_iso-lateral-plate-loaded-shoulder-press-hammer-strength",
+      "name": "Iso-Lateral Plate-Loaded Shoulder Press (Hammer Strength)",
       "sets": 3,
       "reps": "6-8",
       "restSeconds": 120,
@@ -111796,8 +111796,8 @@ const BUILTIN_PROGRAMS = [
     "estimatedMinutes": 75,
     "exercises": [
      {
-      "id": "my_6day_chest_back_legs_sharms_d43_machine-shoulder-press",
-      "name": "Machine Shoulder Press",
+      "id": "my_6day_chest_back_legs_sharms_d43_iso-lateral-plate-loaded-shoulder-press-hammer-strength",
+      "name": "Iso-Lateral Plate-Loaded Shoulder Press (Hammer Strength)",
       "sets": 3,
       "reps": "6-8",
       "restSeconds": 120,
@@ -112932,8 +112932,8 @@ const BUILTIN_PROGRAMS = [
     "estimatedMinutes": 75,
     "exercises": [
      {
-      "id": "my_6day_chest_back_legs_sharms_d59_machine-shoulder-press",
-      "name": "Machine Shoulder Press",
+      "id": "my_6day_chest_back_legs_sharms_d59_iso-lateral-plate-loaded-shoulder-press-hammer-strength",
+      "name": "Iso-Lateral Plate-Loaded Shoulder Press (Hammer Strength)",
       "sets": 3,
       "reps": "6-8",
       "restSeconds": 120,
