@@ -37,7 +37,7 @@ for w in (390, 360):
         # work day: mark a day to come, the plan skips it
         pl0 = p.evaluate('() => [...document.querySelectorAll("#pt-bigcal .pt-bc-d.plan")].map(b => b.dataset.ds)')
         if pl0:
-            first = pl0[0]; title0 = p.evaluate('(d) => document.querySelector(`[data-ds="${d}"] span`).innerText', first)
+            first = pl0[0]; title0 = p.evaluate('(d) => document.querySelector(`#pt-bigcal [data-ds="${d}"] span`).innerText', first)
             p.locator('#pt-bigcal [data-ds="%s"]' % first).click(); p.wait_for_timeout(200)
             p.click('#pt-daysheet [data-kind=work]'); p.wait_for_timeout(250)
             c.ok(p.evaluate('(d) => document.querySelector(`#pt-bigcal [data-ds="${d}"]`).classList.contains("off")', first), '%dpx: a day marked as work shows as Work' % w)

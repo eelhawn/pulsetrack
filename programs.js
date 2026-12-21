@@ -108909,8 +108909,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d2_leg-extension",
-      "name": "Leg Extension",
+      "id": "my_6day_chest_back_legs_sharms_d2_single-leg-extension-machine",
+      "name": "Single-Leg Extension Machine",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
@@ -109477,8 +109477,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d10_leg-extension",
-      "name": "Leg Extension",
+      "id": "my_6day_chest_back_legs_sharms_d10_single-leg-extension-machine",
+      "name": "Single-Leg Extension Machine",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
@@ -110045,8 +110045,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d18_leg-extension",
-      "name": "Leg Extension",
+      "id": "my_6day_chest_back_legs_sharms_d18_single-leg-extension-machine",
+      "name": "Single-Leg Extension Machine",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
@@ -110613,8 +110613,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d26_leg-extension",
-      "name": "Leg Extension",
+      "id": "my_6day_chest_back_legs_sharms_d26_single-leg-extension-machine",
+      "name": "Single-Leg Extension Machine",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
@@ -111181,8 +111181,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d34_leg-extension",
-      "name": "Leg Extension",
+      "id": "my_6day_chest_back_legs_sharms_d34_single-leg-extension-machine",
+      "name": "Single-Leg Extension Machine",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
@@ -111749,8 +111749,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d42_leg-extension",
-      "name": "Leg Extension",
+      "id": "my_6day_chest_back_legs_sharms_d42_single-leg-extension-machine",
+      "name": "Single-Leg Extension Machine",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
@@ -112317,8 +112317,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d50_leg-extension",
-      "name": "Leg Extension",
+      "id": "my_6day_chest_back_legs_sharms_d50_single-leg-extension-machine",
+      "name": "Single-Leg Extension Machine",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
@@ -112885,8 +112885,8 @@ const BUILTIN_PROGRAMS = [
       "type": "standard"
      },
      {
-      "id": "my_6day_chest_back_legs_sharms_d58_leg-extension",
-      "name": "Leg Extension",
+      "id": "my_6day_chest_back_legs_sharms_d58_single-leg-extension-machine",
+      "name": "Single-Leg Extension Machine",
       "sets": 3,
       "reps": "12-15",
       "restSeconds": 60,
